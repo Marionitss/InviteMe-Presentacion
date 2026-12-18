@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InviteMe — Diseño Figma & Prototipo Funcional (10 Vistas)</title>
+  <link rel="icon" href="data:," />
+  <script src="assets/tw.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      letter-spacing: -0.02em;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .figma-grid {
+      background-color: #1A1D24;
+      background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .phone-scroll::-webkit-scrollbar { width: 4px; }
+    .phone-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 99px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.8; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .radar-ring { animation: pulseRing 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.24s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen flex flex-col">
+
+  <!-- FIGMA STUDIO TOP BAR -->
+  <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--card)] px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-[#111827] border border-white/10 flex items-center justify-center shrink-0">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+          <defs>
+            <linearGradient id="topLogoG" x1="2" y1="6" x2="26" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#2563EB"/>
+            </linearGradient>
+          </defs>
+          <path d="M5 7C5 5.9 5.9 5 7 5H21C22.1 5 23 5.9 23 7V11.2C21.6 11.6 20.6 12.7 20.6 14C20.6 15.3 21.6 16.4 23 16.8V21C23 22.1 22.1 23 21 23H7C5.9 23 5 22.1 5 21V16.8C6.4 16.4 7.4 15.3 7.4 14C7.4 12.7 6.4 11.6 5 11.2V7Z" fill="url(#topLogoG)"/>
+          <path d="M14 8.5L15.1 11.4L18 12.5L15.1 13.6L14 16.5L12.9 13.6L10 12.5L12.9 11.4L14 8.5Z" fill="#C7F36B"/>
+          <rect x="12.7" y="17.8" width="2.6" height="2.6" rx="0.8" fill="#F8FAFC"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-sm sm:text-base font-bold font-display truncate">InviteMe · Figma Studio & Prototipo Funcional</h1>
+          <span class="text-xs px-2 py-0.5 rounded-full font-semibold bg-[#C7F36B] text-[#111827]">10 Vistas Interactivas</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] truncate">Flujo real Guest + Host · Check-in GPS/Código · Interruptores en vivo · Exportable a Figma (.SVG + Tokens)</p>
+      </div>
+    </div>
+
+    <!-- Studio View Switcher -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <div class="inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
+        <button id="tabProto" onclick="setStudioMode('proto')" class="px-3 py-1.5 rounded-lg font-semibold transition">▶ Prototipo</button>
+        <button id="tabCanvas" onclick="setStudioMode('canvas')" class="px-3 py-1.5 rounded-lg font-semibold transition">🎨 Lienzo Figma</button>
+        <button id="tabSystem" onclick="setStudioMode('system')" class="px-3 py-1.5 rounded-lg font-semibold transition">📐 Sistema & Exportar</button>
+      </div>
+      <button onclick="downloadAllFigmaSVGs()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#7C3AED] text-white hover:opacity-90 transition">
+        ⬇ Exportar SVG Figma
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MODE 1: INTERACTIVE FUNCTIONAL PROTOTYPE                                -->
+  <!-- ======================================================================= -->
+  <main id="viewProto" class="flex-1 flex flex-col lg:flex-row min-h-0">
+
+    <!-- LEFT/CENTER: PHONE DEVICE STAGE -->
+    <section class="flex-1 flex flex-col items-center justify-start p-2.5 sm:p-4 bg-[var(--background)] relative overflow-y-auto">
+      <!-- Quick Screen Jump Strip (Mobile/Desktop) -->
+      <div class="w-full max-w-3xl mb-3 flex items-center gap-1.5 overflow-x-auto sm:overflow-visible no-scrollbar py-0.5">
+        <span class="text-xs font-semibold text-[var(--muted-foreground)] shrink-0 mr-1">Vistas:</span>
+        <div id="quickScreenChips" class="flex items-center sm:flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- IPHONE 15 PRO FRAME -->
+      <div class="relative w-[364px] max-w-full rounded-[44px] p-[10px] bg-[#0B0F17] shadow-[0_20px_60px_rgba(0,0,0,0.45)] border-[3px] border-[#2D3546]">
+        <!-- Side buttons -->
+        <div class="hidden sm:block absolute -left-[6px] top-24 w-[3px] h-8 bg-[#384152] rounded-l"></div>
+        <div class="hidden sm:block absolute -left-[6px] top-36 w-[3px] h-12 bg-[#384152] rounded-l"></div>
+        <div class="hidden sm:block absolute -right-[6px] top-32 w-[3px] h-16 bg-[#384152] rounded-r"></div>
+
+        <!-- Screen Container -->
+        <div id="phoneScreen" class="relative w-full h-[575px] sm:h-[max(560px,min(720px,calc(100vh-165px)))] rounded-[35px] overflow-hidden flex flex-col select-none transition-colors duration-200">
+          <!-- Confetti Canvas -->
+          <canvas id="confettiCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-50"></canvas>
+
+          <!-- iOS Status Bar + Dynamic Island -->
+          <div id="phoneStatusBar" class="shrink-0 h-10 px-6 flex items-center justify-between text-xs font-semibold z-30 relative">
+            <span>9:41</span>
+            <div class="w-24 h-5 rounded-full bg-black flex items-center justify-center gap-1.5 border border-white/10">
+              <span class="w-2 h-2 rounded-full bg-[#1E293B]"></span>
+              <span id="islandDot" class="w-1.5 h-1.5 rounded-full bg-[#C7F36B] hidden"></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="offlineBadge" class="hidden px-1.5 py-0.5 rounded bg-[#F59E0B] text-[#111827] text-[10px] font-bold">SIN RED</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <!-- Toast Notification Banner inside Phone -->
+          <div id="phoneToast" class="hidden absolute top-11 left-3 right-3 z-40 rounded-2xl px-3.5 py-2 shadow-xl border text-xs font-medium flex items-center justify-between gap-2 pop-in"></div>
+
+          <!-- Scrollable Screen Content -->
+          <div id="screenBody" class="flex-1 min-h-0 overflow-y-auto phone-scroll relative"></div>
+
+          <!-- Dynamic Bottom Navigation Bar -->
+          <nav id="phoneBottomNav" class="shrink-0 border-t px-2 pt-1.5 pb-4 z-30"></nav>
+
+          <!-- iOS Home Indicator -->
+          <div class="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 w-28 h-1 rounded-full bg-current opacity-30 z-40"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: LIVE SIMULATOR CONTROLS & SOCKET LOG -->
+    <aside class="w-full lg:w-96 shrink-0 border-t lg:border-t-0 lg:border-l border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-5 overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-bold font-display">Controles del Simulador en Vivo</h2>
+          <button onclick="resetPrototype()" class="text-xs text-[#8B5CF6] font-semibold hover:underline">Reiniciar Demo</button>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">Cambia el rol, tema o estado del evento y observa cómo todas las pantallas reaccionan al instante (RF-02 y RNF-02).</p>
+      </div>
+
+      <!-- Role & Theme Switchers -->
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="p-3 rounded-2xl border border-[var(--border)] bg-[var(--background)] space-y-2">
+          <div class="font-semibold text-[var(--muted-foreground)]">Rol Activo</div>
+          <div class="flex rounded-xl border border-[var(--border)] p-0.5 bg-[var(--card)]">
+            <button id="roleGuestBtn" onclick="setRole('guest')" class="flex-1 py-1.5 rounded-lg font-semibold transition">Invitado</button>
+            <button id="roleHostBtn" onclick="setRole('host')" class="flex-1 py-1.5 rounded-lg font-semibold transition">Host</button>
+          </div>
+        </div>
+        <div class="p-3 rounded-2xl border border-[var(--border)] bg-[var(--background)] space-y-2">
+          <div class="font-semibold text-[var(--muted-foreground)]">Apariencia (§2.5)</div>
+          <div class="flex rounded-xl border border-[var(--border)] p-0.5 bg-[var(--card)]">
+            <button id="themeDarkBtn" onclick="setPhoneTheme('dark')" class="flex-1 py-1.5 rounded-lg font-semibold transition">Oscuro</button>
+            <button id="themeLightBtn" onclick="setPhoneTheme('light')" class="flex-1 py-1.5 rounded-lg font-semibold transition">Claro</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Event State & Check-in Gate -->
+      <div class="p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--background)] space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold">Estado del Evento (§3)</span>
+          <span id="simEventStateBadge" class="px-2 py-0.5 rounded-full font-semibold"></span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button onclick="setEventLifecycle('publicado')" class="py-1.5 px-2 rounded-xl border border-[var(--border)] hover:border-[#8B5CF6] font-medium">Previa</button>
+          <button onclick="setEventLifecycle('en_vivo')" class="py-1.5 px-2 rounded-xl border border-[var(--border)] hover:border-[#C7F36B] font-medium">En Vivo</button>
+          <button onclick="setEventLifecycle('cerrado')" class="py-1.5 px-2 rounded-xl border border-[var(--border)] hover:border-[#FF8A65] font-medium">Cerrado</button>
+        </div>
+        <div class="pt-2 border-t border-[var(--border)] flex items-center justify-between">
+          <div>
+            <div class="font-semibold">Check-in del Invitado (RNF-02)</div>
+            <div class="text-[var(--muted-foreground)]" id="simCheckinStatus">Bloqueado: cámara y juegos con candado</div>
+          </div>
+          <button onclick="toggleCheckinCheat()" id="simCheckinBtn" class="px-2.5 py-1.5 rounded-xl font-semibold transition"></button>
+        </div>
+        <div class="pt-2 border-t border-[var(--border)] flex items-center justify-between">
+          <div>
+            <div class="font-semibold">Modo Sin Señal (RNF-05)</div>
+            <div class="text-[var(--muted-foreground)]">Prueba cola local de fotos</div>
+          </div>
+          <button onclick="toggleOfflineMode()" id="simOfflineBtn" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] font-semibold"></button>
+        </div>
+      </div>
+
+      <!-- Interactive Flow Guide -->
+      <div class="p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--background)] space-y-2 text-xs">
+        <div class="font-bold flex items-center justify-between">
+          <span>Guía de Prueba Rápida</span>
+          <span class="text-[#C7F36B] font-semibold">Código Check-in: 2509</span>
+        </div>
+        <ol class="space-y-1.5 text-[var(--muted-foreground)] list-decimal list-inside">
+          <li>En <strong>Invitación</strong>, confirma asistencia (<span class="text-[var(--foreground)] font-medium">Asistiré</span>) y prueba tocar <span class="text-[var(--foreground)] font-medium">Cámara/Juegos 🔒</span>.</li>
+          <li>Ve a <strong>Check-in</strong> y confirma por Geocerca GPS o con el código <span class="mono font-bold text-[#C7F36B]">2509</span> para ver el confeti y el desbloqueo.</li>
+          <li>Cambia a rol <strong>Host</strong>, abre el <strong>Panel de Funciones</strong>, apaga el Chat o cambia el Álbum y regresa a Invitado.</li>
+          <li>Juega el <strong>Quiz en Vivo</strong> en Modo Fiesta o toma una foto en la <strong>Cámara</strong> (incluso sin señal) y apruébala como Host.</li>
+          <li>Cierra el evento para revelar el <strong>Premio Misterioso</strong> coral y ver tus <strong>Logros</strong>.</li>
+        </ol>
+      </div>
+
+      <!-- Live Socket.IO Ticker -->
+      <div class="space-y-1.5 text-xs">
+        <div class="flex items-center justify-between font-bold">
+          <span>Canal Tiempo Real (Socket.IO)</span>
+          <span class="text-[#22C55E] flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span> Conectado (&lt;1s)</span>
+        </div>
+        <div id="socketLog" class="mono rounded-xl bg-[#111827] text-[#94A3B8] p-3 space-y-1.5 max-h-40 overflow-y-auto border border-white/10 text-[11px]"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODE 2: FIGMA ARTBOARD CANVAS & PROTOTYPE CONNECTIONS                   -->
+  <!-- ======================================================================= -->
+  <main id="viewCanvas" class="hidden flex-1 flex flex-col lg:flex-row min-h-0">
+    <div class="flex-1 figma-grid relative overflow-auto p-5 sm:p-8">
+      <div class="max-w-[1620px] mx-auto space-y-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-[#111827] border border-white/10 rounded-2xl px-4 py-3 text-white">
+          <div>
+            <h2 class="text-sm font-bold font-display">Lienzo Maestro de Figma · 10 Pantallas & Flujos de Navegación</h2>
+            <p class="text-xs text-[#94A3B8]">Organizado por etapas del proyecto (§3): Previa → Llegada & Modo Fiesta → Moderación, Cierre & Perfil. Haz clic en cualquier frame para probarlo o copiar su SVG a Figma.</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-[#0D99FF]"></span> Flujo Navegación</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-[#C7F36B]"></span> Desbloqueo Check-in</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-[#FF8A65]"></span> Socket.IO en Vivo</span>
+          </div>
+        </div>
+
+        <!-- Stage Rows with Artboard Cards -->
+        <div id="figmaCanvasStages" class="space-y-10"></div>
+      </div>
+    </div>
+
+    <!-- Figma Right Inspector (Sticky on Desktop) -->
+    <aside class="w-full lg:w-80 shrink-0 border-t lg:border-t-0 lg:border-l border-[var(--border)] bg-[var(--card)] p-4 space-y-4 text-xs lg:sticky lg:top-[58px] lg:h-[calc(100vh-58px)] overflow-y-auto">
+      <div class="font-bold text-sm font-display border-b border-[var(--border)] pb-2">Inspector de Frame (Figma)</div>
+      <div id="figmaInspectorBody" class="space-y-3"></div>
+    </aside>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODE 3: DESIGN SYSTEM & FIGMA EXPORT                                    -->
+  <!-- ======================================================================= -->
+  <main id="viewSystem" class="hidden flex-1 overflow-y-auto p-4 sm:p-8 bg-[var(--background)]">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold font-display">Sistema de Diseño InviteMe & Exportación Directa a Figma</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1">Tokens exactos de la Sección 2 del documento base. Copia o descarga cualquier vista en formato <span class="mono font-semibold">.SVG</span> y pégala directo en Figma (<span class="mono">Ctrl+V</span>) para obtener capas vectoriales editables.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="downloadTokensJSON()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[#8B5CF6] transition">
+            ⬇ Tokens Figma (.JSON)
+          </button>
+          <button onclick="downloadAllFigmaSVGs()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#7C3AED] text-white hover:opacity-90 transition">
+            ⬇ Tablero Maestro Figma (.SVG)
+          </button>
+        </div>
+      </div>
+
+      <!-- Logo Variants §2.2 -->
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
+        <h3 class="text-sm font-bold font-display">1. Logotipo «Boleto con Chispa» y Variantes (§2.2)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-5 rounded-2xl bg-[#F8FAFC] text-[#111827] border border-[#E2E8F0] flex flex-col items-center justify-center gap-2">
+            <div class="flex items-center gap-2.5">
+              <svg width="34" height="34" viewBox="0 0 28 28" fill="none"><defs><linearGradient id="lg1" x1="2" y1="6" x2="26" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#2563EB"/></linearGradient></defs><path d="M5 7C5 5.9 5.9 5 7 5H21C22.1 5 23 5.9 23 7V11.2C21.6 11.6 20.6 12.7 20.6 14C20.6 15.3 21.6 16.4 23 16.8V21C23 22.1 22.1 23 21 23H7C5.9 23 5 22.1 5 21V16.8C6.4 16.4 7.4 15.3 7.4 14C7.4 12.7 6.4 11.6 5 11.2V7Z" fill="url(#lg1)"/><path d="M14 8.5L15.1 11.4L18 12.5L15.1 13.6L14 16.5L12.9 13.6L10 12.5L12.9 11.4L14 8.5Z" fill="#C7F36B"/><rect x="12.7" y="17.8" width="2.6" height="2.6" rx="0.8" fill="#F8FAFC"/></svg>
+              <span class="text-xl font-extrabold font-display">Invite<span class="text-[#8B5CF6]">Me</span></span>
+            </div>
+            <span class="text-[11px] text-[#64748B]">1. Logo principal (claro)</span>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#111827] text-[#F8FAFC] border border-white/10 flex flex-col items-center justify-center gap-2">
+            <div class="flex items-center gap-2.5">
+              <svg width="34" height="34" viewBox="0 0 28 28" fill="none"><path d="M5 7C5 5.9 5.9 5 7 5H21C22.1 5 23 5.9 23 7V11.2C21.6 11.6 20.6 12.7 20.6 14C20.6 15.3 21.6 16.4 23 16.8V21C23 22.1 22.1 23 21 23H7C5.9 23 5 22.1 5 21V16.8C6.4 16.4 7.4 15.3 7.4 14C7.4 12.7 6.4 11.6 5 11.2V7Z" fill="url(#lg1)"/><path d="M14 8.5L15.1 11.4L18 12.5L15.1 13.6L14 16.5L12.9 13.6L10 12.5L12.9 11.4L14 8.5Z" fill="#C7F36B"/><rect x="12.7" y="17.8" width="2.6" height="2.6" rx="0.8" fill="#F8FAFC"/></svg>
+              <span class="text-xl font-extrabold font-display">Invite<span class="text-[#C7F36B]">Me</span></span>
+            </div>
+            <span class="text-[11px] text-[#94A3B8]">2. Horizontal fondo oscuro</span>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#1F2937] text-[#F8FAFC] border border-white/10 flex flex-col items-center justify-center gap-2">
+            <div class="w-12 h-12 rounded-2xl bg-[#111827] border border-white/10 flex items-center justify-center shadow-lg">
+              <svg width="32" height="32" viewBox="0 0 28 28" fill="none"><path d="M5 7C5 5.9 5.9 5 7 5H21C22.1 5 23 5.9 23 7V11.2C21.6 11.6 20.6 12.7 20.6 14C20.6 15.3 21.6 16.4 23 16.8V21C23 22.1 22.1 23 21 23H7C5.9 23 5 22.1 5 21V16.8C6.4 16.4 7.4 15.3 7.4 14C7.4 12.7 6.4 11.6 5 11.2V7Z" fill="url(#lg1)"/><path d="M14 8.5L15.1 11.4L18 12.5L15.1 13.6L14 16.5L12.9 13.6L10 12.5L12.9 11.4L14 8.5Z" fill="#C7F36B"/><rect x="12.7" y="17.8" width="2.6" height="2.6" rx="0.8" fill="#F8FAFC"/></svg>
+            </div>
+            <span class="text-[11px] text-[#94A3B8]">3. Ícono App (#111827)</span>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#111827] text-[#F8FAFC] border border-white/10 flex flex-col items-center justify-center gap-2">
+            <div class="flex items-center gap-2.5">
+              <svg width="34" height="34" viewBox="0 0 28 28" fill="none"><path d="M5 7C5 5.9 5.9 5 7 5H21C22.1 5 23 5.9 23 7V11.2C21.6 11.6 20.6 12.7 20.6 14C20.6 15.3 21.6 16.4 23 16.8V21C23 22.1 22.1 23 21 23H7C5.9 23 5 22.1 5 21V16.8C6.4 16.4 7.4 15.3 7.4 14C7.4 12.7 6.4 11.6 5 11.2V7Z" fill="#F8FAFC"/><path d="M14 8.5L15.1 11.4L18 12.5L15.1 13.6L14 16.5L12.9 13.6L10 12.5L12.9 11.4L14 8.5Z" fill="#111827"/><rect x="12.7" y="17.8" width="2.6" height="2.6" rx="0.8" fill="#111827"/></svg>
+              <span class="text-xl font-extrabold font-display">InviteMe</span>
+            </div>
+            <span class="text-[11px] text-[#94A3B8]">4. Monocromática negativa</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Color Palette §2.4 -->
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
+        <h3 class="text-sm font-bold font-display">2. Paleta Oficial y Tokens de Contraste (§2.4 · §2.5)</h3>
+        <div id="paletteGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 text-xs"></div>
+        <div class="h-10 rounded-xl flex items-center px-4 text-xs font-semibold text-white" style="background: linear-gradient(135deg, #8B5CF6 0%, #2563EB 100%);">
+          Degradado de marca · 135° · #8B5CF6 → #2563EB (símbolo, portada invitación, modo fiesta)
+        </div>
+      </div>
+
+      <!-- Screen-by-Screen SVG Figma Export Grid -->
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
+        <h3 class="text-sm font-bold font-display">3. Exportar Pantallas Individuales a Figma (.SVG vectorial 390×844)</h3>
+        <div id="svgExportGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // ICON LIBRARY (Lucide-style 2px stroke rounded inline SVG)
+    // =========================================================================
+    function icon(name, size = 18, cls = '') {
+      const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}"`;
+      const map = {
+        home: `<svg ${s}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+        calendar: `<svg ${s}><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`,
+        plus: `<svg ${s}><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>`,
+        images: `<svg ${s}><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`,
+        user: `<svg ${s}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+        ticket: `<svg ${s}><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>`,
+        map: `<svg ${s}><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>`,
+        chat: `<svg ${s}><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>`,
+        camera: `<svg ${s}><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`,
+        gamepad: `<svg ${s}><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>`,
+        trophy: `<svg ${s}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+        lock: `<svg ${s}><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+        spark: `<svg ${s}><path d="M12 3v4m0 10v4M3 12h4m10 0h4m-3.2-5.8-2.8 2.8m-6 6-2.8 2.8m0-11.6 2.8 2.8m6 6 2.8 2.8"/></svg>`,
+        bell: `<svg ${s}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
+        sliders: `<svg ${s}><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>`,
+        music: `<svg ${s}><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+        check: `<svg ${s}><polyline points="20 6 9 17 4 12"/></svg>`,
+        x: `<svg ${s}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+        pin: `<svg ${s}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
+        qr: `<svg ${s}><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>`,
+        gift: `<svg ${s}><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>`,
+        shield: `<svg ${s}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>`,
+        send: `<svg ${s}><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`
+      };
+      return map[name] || '';
+    }
+
+    // =========================================================================
+    // SCREEN METADATA (10 FULL VIEWS)
+    // =========================================================================
+    const SCREENS = [
+      { id: 'home',       num: '#1-2', title: 'Inicio y Bienvenida', stage: '1. Previa', navTab: 'inicio', desc: 'Splash, cuenta regresiva próximo evento e invitaciones pendientes.' },
+      { id: 'create',     num: '#3-4', title: 'Crear & Editor',      stage: '1. Previa', navTab: 'crear',  desc: 'Asistente de 4 pasos y personalización en vivo (RF-01).' },
+      { id: 'invite',     num: '#7',   title: 'Invitación',          stage: '1. Previa', navTab: 'invitacion', desc: 'Portada boleto, clima 27°C, RSVP y candado en modo fiesta.' },
+      { id: 'host',       num: '#5-6', title: 'Panel del Host',      stage: '3. Host & Cierre', navTab: 'eventos', desc: 'Interruptores en tiempo real (RF-02) y tabla de invitados.' },
+      { id: 'map',        num: '#8',   title: 'Mapa & Ubicación',    stage: '2. Llegada & Fiesta', navTab: 'mapa', desc: 'Geocerca 100m, POIs, avatares en camino y control de privacidad.' },
+      { id: 'checkin',    num: '#9',   title: 'Check-in',            stage: '2. Llegada & Fiesta', navTab: 'checkin', desc: 'Detección GPS o código 2509 / QR con desbloqueo y confeti.' },
+      { id: 'party',      num: '#10-15', title: 'Modo Fiesta & Juegos', stage: '2. Llegada & Fiesta', navTab: 'fiesta', desc: 'Misión relámpago, Quiz en vivo, Votación, Bingo y Podio.' },
+      { id: 'camera',     num: '#11-13', title: 'Cámara, Álbum & Mod', stage: '2. Llegada & Fiesta', navTab: 'camara', desc: 'Cámara con marco, cola offline, galería y bandeja Host.' },
+      { id: 'chat',       num: '#16',  title: 'Chat & Playlist',     stage: '2. Llegada & Fiesta', navTab: 'chat', desc: 'Chat global fijado, encuesta rápida y playlist colaborativa.' },
+      { id: 'recap',      num: '#17-18', title: 'Recap & Logros',    stage: '3. Host & Cierre', navTab: 'perfil', desc: 'Revelación premio misterioso, encuesta 1–5 e insignias.' }
+    ];
+
+    // =========================================================================
+    // REACTIVE PROTOTYPE STATE
+    // =========================================================================
+    let studioMode = 'proto';
+    let selectedCanvasId = 'invite';
+    let APP;
+
+    function defaultState() {
+      return {
+        screen: 'invite',
+        role: 'guest', // 'guest' | 'host'
+        theme: 'dark', // 'dark' | 'light'
+        onboarded: true,
+        eventEstado: 'en_vivo', // 'publicado' | 'en_vivo' | 'cerrado'
+        checkinDone: false,
+        checkinType: null,
+        offlineMode: false,
+        rsvp: 'asistire',
+        companions: 1,
+        shareLocation: false,
+        inGeofence: true,
+        manualStatusText: 'Voy saliendo por la Churchill',
+        countdownSec: 12 * 86400 + 4 * 3600 + 37 * 60 + 9,
+        settings: {
+          chat_on: true,
+          chat_silenciado: false,
+          album_tipo: 'moderado', // 'general' | 'moderado' | 'privado_host'
+          juegos_on: true,
+          ubicacion_on: true,
+          premios_on: true,
+          playlist_on: true,
+          lista_visible: true
+        },
+        eventMeta: {
+          title: 'Los 25 de Valeria',
+          type: 'Cumpleaños',
+          hostName: 'Valeria',
+          dateText: 'Sáb 9 de enero · 8:00 p.m.',
+          venue: 'Terraza Piantini, Santo Domingo',
+          ref: 'Portón negro, 2do piso',
+          dress: 'Smart Casual · Toque neón',
+          notes: 'Trae tu bebida favorita',
+          weather: '27 °C, despejado',
+          template: 'boleto_neon',
+          gradStart: '#8B5CF6',
+          gradEnd: '#2563EB',
+          music: 'Tití Me Preguntó — Bad Bunny',
+          checkinCode: '2509',
+          geofenceM: 100
+        },
+        wizardStep: 1,
+        guests: [
+          { name: 'Camila Soto',   handle: '@camilas', status: 'llego',       role: 'co_host',  pts: 1580, eta: 'En el local', badges: 3 },
+          { name: 'Andrés Peña',   handle: '@andresp', status: 'llego',       role: 'invitado', pts: 1240, eta: 'En el local', badges: 2 },
+          { name: 'Tú (Mario B.)', handle: '@mariob',  status: 'confirmado',  role: 'invitado', pts: 1110, eta: '4 min',       badges: 2, isMe: true },
+          { name: 'Sofía Méndez',  handle: '@sofiam',  status: 'confirmado',  role: 'invitado', pts: 420,  eta: '9 min',       badges: 1 },
+          { name: 'Diego Marchena',handle: '@diegom',  status: 'pendiente',   role: 'invitado', pts: 0,    eta: '14 min',      badges: 0 },
+          { name: 'Emily Brito',   handle: '@emilyb',  status: 'llego',       role: 'invitado', pts: 890,  eta: 'En el local', badges: 2 },
+          { name: 'Josue Aracena', handle: '@josuea',  status: 'no_asistira', role: 'invitado', pts: 0,    eta: '—',           badges: 0 }
+        ],
+        guestFilter: 'todos',
+        partyTab: 'hub', // 'hub' | 'quiz' | 'vote' | 'bingo' | 'rank'
+        quizIdx: 0,
+        quizAnswered: false,
+        quizFeedback: null,
+        votedParty: null,
+        bingoChecked: [true, false, true, false, true, false, false, false, false],
+        cameraTab: 'cam', // 'cam' | 'album' | 'mod'
+        cameraFrame: 'Boleto Neón',
+        cameraFilter: 'normal',
+        albumFilter: 'todas',
+        offlineQueue: [],
+        photos: [
+          { id: 1, author: 'Camila Soto', time: '9:18 p.m.', tag: 'Reto: 5 personas', status: 'aprobada', bg: 'linear-gradient(135deg,#8B5CF6,#EC4899)', isMine: false, isChallenge: true },
+          { id: 2, author: 'Andrés Peña', time: '9:24 p.m.', tag: 'Álbum general',    status: 'aprobada', bg: 'linear-gradient(135deg,#2563EB,#06B6D4)', isMine: false, isChallenge: false },
+          { id: 3, author: 'Emily Brito', time: '9:31 p.m.', tag: 'Reto: Algo azul',  status: 'pendiente', bg: 'linear-gradient(135deg,#1D4ED8,#3B82F6)', isMine: false, isChallenge: true },
+          { id: 4, author: 'Sofía Méndez',time: '9:35 p.m.', tag: 'Misión Relámpago', status: 'pendiente', bg: 'linear-gradient(135deg,#7C3AED,#F59E0B)', isMine: false, isChallenge: true }
+        ],
+        chatTab: 'chat', // 'chat' | 'playlist'
+        pollVoted: null,
+        messages: [
+          { id: 1, author: 'Valeria (Host)', time: '8:50 p.m.', text: '📌 ¡Bienvenidos! Portón negro, 2do piso. Wi-Fi: Valeria25', pinned: true, isHost: true },
+          { id: 2, author: 'Andrés Peña',    time: '9:12 p.m.', text: 'Ya subiendo por la escalera 🔥 ¿ya empezó el quiz?', isMine: false },
+          { id: 3, author: 'Camila Soto',    time: '9:15 p.m.', text: '¡Lleguen al lobby para la foto de la misión relámpago! 📸', isMine: false }
+        ],
+        songs: [
+          { id: 1, title: 'Tití Me Preguntó', artist: 'Bad Bunny', votes: 14, by: 'Camila', voted: true },
+          { id: 2, title: 'Levitating', artist: 'Dua Lipa', votes: 11, by: 'Valeria', voted: false },
+          { id: 3, title: 'Pepas', artist: 'Farruko', votes: 9, by: 'Andrés', voted: false }
+        ],
+        mysteryRevealed: false,
+        feedbackStars: 0,
+        unlockedBadges: ['FIRST_ARRIVAL', 'FREQUENT_GUEST'],
+        logs: ['[Socket.IO] Conectado a sala event:valeria25 (<1s)']
+      };
+    }
+
+    const QUIZ_QUESTIONS = [
+      { q: '¿En qué universidad estudió Valeria?', opts: ['INTEC', 'PUCMM', 'UNIBE', 'UAS'], ans: 0 },
+      { q: '¿Cuál es el color favorito de la cumpleañera?', opts: ['Rojo', 'Violeta eléctrico', 'Amarillo', 'Gris'], ans: 1 },
+      { q: '¿A qué país viajó Valeria en 2025?', opts: ['Japón', 'Colombia', 'España', 'Brasil'], ans: 2 }
+    ];
+
+    const BADGES_CATALOG = [
+      { code: 'FIRST_ARRIVAL',  name: 'Primero en llegar',   lvl: 'Bronce', desc: 'Primer check-in del evento' },
+      { code: 'PAPARAZZI',      name: 'Paparazzi',           lvl: 'Plata',  desc: 'Fotos aprobadas en el evento' },
+      { code: 'BRAINBOX',       name: 'Cerebrito',           lvl: 'Plata',  desc: 'Acertar en el quiz en vivo' },
+      { code: 'LIGHTNING',      name: 'Relámpago',           lvl: 'Oro',    desc: 'Completar misiones relámpago' },
+      { code: 'PARTY_SOUL',     name: 'Alma de la fiesta',   lvl: 'Oro',    desc: 'Participar en votaciones' },
+      { code: 'NIGHT_CHAMPION', name: 'Campeón de la noche', lvl: 'Oro',    desc: 'Primer lugar del ranking' },
+      { code: 'FREQUENT_GUEST', name: 'Fiestero frecuente',  lvl: 'Perfil', desc: 'Asistir a 10 eventos (permanente)' }
+    ];
+
+    APP = defaultState();
+
+    // =========================================================================
+    // THEME PALETTE (§2.5 EXACT MAPPING)
+    // =========================================================================
+    function pal() {
+      const d = APP.theme === 'dark';
+      return {
+        bg:        d ? '#111827' : '#F8FAFC',
+        card:      d ? '#1F2937' : '#FFFFFF',
+        text:      d ? '#F8FAFC' : '#111827',
+        muted:     d ? '#94A3B8' : '#64748B',
+        border:    d ? 'rgba(255,255,255,0.09)' : '#E2E8F0',
+        liveBg:    d ? '#C7F36B' : '#111827',
+        liveTxt:   d ? '#111827' : '#C7F36B',
+        secBorder: d ? '#8B5CF6' : '#7C3AED',
+        secTxt:    d ? '#A78BFA' : '#7C3AED',
+        link:      d ? '#60A5FA' : '#2563EB',
+        switchOn:  d ? '#C7F36B' : '#7C3AED',
+        lockIcon:  d ? 'rgba(148,163,184,0.5)' : 'rgba(100,116,139,0.5)'
+      };
+    }
+
+    function logSocket(msg) {
+      APP.logs.unshift(`[${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'})}] ${msg}`);
+      if (APP.logs.length > 18) APP.logs.pop();
+      renderSimControls();
+    }
+
+    function showToast(text, tone = 'info') {
+      const el = document.getElementById('phoneToast');
+      const colors = {
+        info: 'bg-[#1F2937] text-[#F8FAFC] border-[#8B5CF6]/50',
+        success: 'bg-[#C7F36B] text-[#111827] border-[#16A34A]/40',
+        warn: 'bg-[#FF8A65] text-[#111827] border-black/10',
+        lock: 'bg-[#1F2937] text-[#F8FAFC] border-[#F59E0B]/60'
+      };
+      el.className = `absolute top-12 left-3 right-3 z-40 rounded-2xl px-3.5 py-2.5 shadow-xl border text-xs font-semibold flex items-center justify-between gap-2 pop-in ${colors[tone] || colors.info}`;
+      el.innerHTML = `<span>${text}</span><button onclick="this.parentElement.classList.add('hidden')" class="opacity-70">✕</button>`;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    // =========================================================================
+    // CONFETTI ENGINE (§2.6: ONLY ON CHECK-IN, ACHIEVEMENT OR REWARD REVEAL)
+    // =========================================================================
+    function fireConfetti() {
+      const c = document.getElementById('confettiCanvas');
+      const ctx = c.getContext('2d');
+      c.width = c.offsetWidth;
+      c.height = c.offsetHeight;
+      const colors = ['#C7F36B', '#8B5CF6', '#2563EB', '#FF8A65', '#F8FAFC'];
+      const parts = Array.from({length: 65}, () => ({
+        x: c.width / 2 + (Math.random() - 0.5) * 90,
+        y: c.height * 0.45,
+        vx: (Math.random() - 0.5) * 9,
+        vy: -Math.random() * 10 - 3,
+        sz: Math.random() * 6 + 4,
+        col: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 12
+      }));
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        parts.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.col;
+          ctx.fillRect(-p.sz/2, -p.sz/2, p.sz, p.sz * 0.65);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 75) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, c.width, c.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // NAVIGATION & ACCESS CONTROL (RNF-02)
+    // =========================================================================
+    function go(screenId) {
+      // Enforce RNF-02 server lock for guest before check-in
+      if (APP.role === 'guest' && !APP.checkinDone && (screenId === 'party' || screenId === 'camera')) {
+        showToast('🔒 Modo Fiesta bloqueado (RNF-02). Confirma tu llegada primero.', 'lock');
+        APP.screen = 'checkin';
+        renderPhone();
+        return;
+      }
+      if (screenId === 'chat' && !APP.settings.chat_on && !APP.settings.playlist_on && APP.role === 'guest') {
+        showToast('El Host desactivó el Chat y la Playlist en este evento.', 'warn');
+        return;
+      }
+      if (screenId === 'host' && APP.role === 'guest') {
+        APP.role = 'host';
+        logSocket('Cambiaste a vista de Anfitrión (Host)');
+      }
+      APP.screen = screenId;
+      renderPhone();
+      renderSimControls();
+    }
+
+    function unlockCheckin(method) {
+      APP.checkinDone = true;
+      APP.checkinType = method;
+      APP.shareLocation = false; // §11.2 Auto-stop location on check-in
+      const me = APP.guests.find(g => g.isMe);
+      if (me) { me.status = 'llego'; me.eta = 'En el local'; }
+      if (APP.eventEstado === 'publicado') APP.eventEstado = 'en_vivo';
+      if (!APP.unlockedBadges.includes('FIRST_ARRIVAL')) APP.unlockedBadges.push('FIRST_ARRIVAL');
+      fireConfetti();
+      logSocket(`POST /checkin (${method}) → 200 OK · Estado: Llegó`);
+      logSocket('Ubicación en vivo detenida y eliminada (§11.2)');
+      showToast('🎉 ¡Ya llegaste! Cámara, juegos y ranking desbloqueados.', 'success');
+      APP.screen = 'party';
+      renderPhone();
+      renderSimControls();
+    }
+
+    function addMyPoints(pts, reason) {
+      const me = APP.guests.find(g => g.isMe);
+      if (me) me.pts += pts;
+      logSocket(`Redis ZINCRBY +${pts} pts (${reason})`);
+      showToast(`+${pts} pts · ${reason}`, 'success');
+      renderPhone();
+    }
+
+    function formatCountdown(sec) {
+      if (APP.eventEstado === 'en_vivo') return { d: '00', h: '00', m: '00', s: '00', live: true };
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return {
+        d: String(d).padStart(2, '0'),
+        h: String(h).padStart(2, '0'),
+        m: String(m).padStart(2, '0'),
+        s: String(s).padStart(2, '0'),
+        live: false
+      };
+    }
+
+    // =========================================================================
+    // RENDER EACH OF THE 10 FUNCTIONAL SCREENS
+    // =========================================================================
+    function renderScreenContent() {
+      const P = pal();
+      const s = APP.screen;
+      const ev = APP.eventMeta;
+      const cd = formatCountdown(APP.countdownSec);
+
+      // 1. HOME / ONBOARDING (#1-2)
+      if (s === 'home') {
+        if (!APP.onboarded) {
+          return `<div class="p-5 h-full flex flex-col justify-between" style="background:linear-gradient(160deg,#111827 50%,#1E1B4B 100%);color:#F8FAFC">
+            <div class="pt-6 text-center space-y-4">
+              <div class="mx-auto w-20 h-20 rounded-3xl bg-[#1F2937] border border-white/10 flex items-center justify-center shadow-2xl">
+                <svg width="48" height="48" viewBox="0 0 28 28" fill="none"><path d="M5 7C5 5.9 5.9 5 7 5H21C22.1 5 23 5.9 23 7V11.2C21.6 11.6 20.6 12.7 20.6 14C20.6 15.3 21.6 16.4 23 16.8V21C23 22.1 22.1 23 21 23H7C5.9 23 5 22.1 5 21V16.8C6.4 16.4 7.4 15.3 7.4 14C7.4 12.7 6.4 11.6 5 11.2V7Z" fill="url(#topLogoG)"/><path d="M14 8.5L15.1 11.4L18 12.5L15.1 13.6L14 16.5L12.9 13.6L10 12.5L12.9 11.4L14 8.5Z" fill="#C7F36B"/><rect x="12.7" y="17.8" width="2.6" height="2.6" rx="0.8" fill="#F8FAFC"/></svg>
+              </div>
+              <h2 class="text-2xl font-extrabold font-display">Invite<span class="text-[#C7F36B]">Me</span></h2>
+              <p class="text-sm text-[#94A3B8]">Tu evento empieza antes de llegar. Invitación, mapa, check-in, cámara, juegos y recuerdos en una app.</p>
+              <div class="grid grid-cols-3 gap-2 pt-3 text-left text-xs">
+                <div class="p-2.5 rounded-2xl bg-[#1F2937] border border-white/10"><div class="text-[#8B5CF6] font-bold mb-1">1. Previa</div>Invitación viva, RSVP y mapa</div>
+                <div class="p-2.5 rounded-2xl bg-[#1F2937] border border-white/10"><div class="text-[#C7F36B] font-bold mb-1">2. Fiesta</div>Check-in abre cámara y retos</div>
+                <div class="p-2.5 rounded-2xl bg-[#1F2937] border border-white/10"><div class="text-[#FF8A65] font-bold mb-1">3. Recap</div>Álbum, ranking y premios</div>
+              </div>
+            </div>
+            <div class="space-y-2.5 pb-4">
+              <button onclick="APP.onboarded=true; renderPhone();" class="w-full py-3 rounded-xl font-bold text-sm bg-[#7C3AED] text-white">Continuar con Google</button>
+              <button onclick="APP.onboarded=true; renderPhone();" class="w-full py-3 rounded-xl font-semibold text-sm bg-[#1F2937] text-white border border-white/15">Continuar con Apple</button>
+              <button onclick="APP.onboarded=true; renderPhone();" class="w-full py-2.5 rounded-xl font-semibold text-xs text-[#94A3B8]">Usar número de teléfono (OTP)</button>
+            </div>
+          </div>`;
+        }
+        return `<div class="p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs" style="color:${P.muted}">Hola, Mario 👋</div>
+              <h2 class="text-lg font-extrabold font-display">Tus Eventos</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="APP.onboarded=false; renderPhone();" class="text-xs px-2.5 py-1.5 rounded-xl border font-medium" style="border-color:${P.border};color:${P.muted}">Ver Splash</button>
+              <button onclick="showToast('🔔 Recordatorio: Los 25 de Valeria inicia hoy a las 8:00 p.m.')" class="relative w-9 h-9 rounded-xl border flex items-center justify-center" style="border-color:${P.border};background:${P.card}">
+                ${icon('bell', 16)}
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FF8A65]"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Upcoming Hero Event Card -->
+          <div onclick="go('invite')" class="cursor-pointer rounded-[20px] p-4 text-white space-y-3 shadow-lg" style="background:linear-gradient(135deg,${ev.gradStart},${ev.gradEnd})">
+            <div class="flex items-center justify-between text-xs">
+              <span class="px-2.5 py-0.5 rounded-full bg-black/25 font-semibold">${APP.eventEstado === 'en_vivo' ? '🟢 EN VIVO AHORA' : '⏳ PRÓXIMO EVENTO'}</span>
+              <span class="font-semibold opacity-90">${APP.checkinDone ? '✓ Ya llegaste' : 'RSVP: Confirmado'}</span>
+            </div>
+            <div>
+              <h3 class="text-xl font-extrabold font-display">${ev.title}</h3>
+              <p class="text-xs opacity-90">${ev.dateText} · ${ev.venue}</p>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-xs px-2.5 py-1 rounded-xl bg-white/15 font-semibold">${cd.live ? '¡Modo Fiesta activo!' : `Faltan ${cd.d}d ${cd.h}h ${cd.m}m`}</span>
+              <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#C7F36B] text-[#111827]">Abrir evento →</span>
+            </div>
+          </div>
+
+          <!-- Pending Invitations -->
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider" style="color:${P.muted}">Invitaciones Pendientes</div>
+            <div class="rounded-[20px] p-3.5 border flex items-center justify-between gap-2" style="background:${P.card};border-color:${P.border}">
+              <div>
+                <div class="text-sm font-bold">After Office INTEC</div>
+                <div class="text-xs" style="color:${P.muted}">Sáb 16 ene · 7:00 p.m. · Te invita Diego</div>
+              </div>
+              <button onclick="showToast('✓ Confirmaste Asistiré a After Office INTEC','success')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#7C3AED] text-white shrink-0">Asistiré</button>
+            </div>
+          </div>
+
+          <!-- Quick Host Shortcut -->
+          <div class="rounded-[20px] p-3.5 border flex items-center justify-between gap-2" style="background:${P.card};border-color:${P.border}">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-[#8B5CF6]/20 text-[#8B5CF6] flex items-center justify-center">${icon('sliders', 17)}</div>
+              <div>
+                <div class="text-xs font-bold">¿Eres el Anfitrión?</div>
+                <div class="text-xs" style="color:${P.muted}">Controla funciones y aprueba fotos</div>
+              </div>
+            </div>
+            <button onclick="APP.role='host'; go('host');" class="px-3 py-1.5 rounded-xl text-xs font-bold border" style="border-color:${P.secBorder};color:${P.secTxt}">Panel Host</button>
+          </div>
+        </div>`;
+      }
+
+      // 2. CREATE EVENT WIZARD & INVITATION EDITOR (#3-4)
+      if (s === 'create') {
+        const step = APP.wizardStep;
+        return `<div class="p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold font-display">Crear Evento (Paso ${step}/4)</h2>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#8B5CF6]/20 text-[#8B5CF6]">Asistente Host</span>
+          </div>
+          <!-- Progress bar -->
+          <div class="grid grid-cols-4 gap-1.5">
+            ${[1,2,3,4].map(n => `<button onclick="APP.wizardStep=${n}; renderPhone();" class="h-1.5 rounded-full ${n <= step ? 'bg-[#C7F36B]' : 'bg-white/15'}"></button>`).join('')}
+          </div>
+
+          ${step === 1 ? `
+            <div class="rounded-[20px] p-4 border space-y-3 text-xs" style="background:${P.card};border-color:${P.border}">
+              <div class="font-bold text-sm">1. Datos Básicos</div>
+              <div><label class="block mb-1" style="color:${P.muted}">Nombre del evento</label>
+                <input value="${ev.title}" oninput="APP.eventMeta.title=this.value" class="w-full px-3 py-2 rounded-xl border bg-transparent text-sm font-semibold" style="border-color:${P.border}"/></div>
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="block mb-1" style="color:${P.muted}">Tipo</label>
+                  <select onchange="APP.eventMeta.type=this.value" class="w-full px-2.5 py-2 rounded-xl border bg-[#111827] text-white text-xs" style="border-color:${P.border}">
+                    <option ${ev.type==='Cumpleaños'?'selected':''}>Cumpleaños</option>
+                    <option ${ev.type==='Juntadera'?'selected':''}>Juntadera</option>
+                    <option ${ev.type==='Corporativo'?'selected':''}>Corporativo</option>
+                  </select></div>
+                <div><label class="block mb-1" style="color:${P.muted}">Geocerca (m)</label>
+                  <select onchange="APP.eventMeta.geofenceM=Number(this.value)" class="w-full px-2.5 py-2 rounded-xl border bg-[#111827] text-white text-xs" style="border-color:${P.border}">
+                    <option value="50" ${ev.geofenceM===50?'selected':''}>50 m</option>
+                    <option value="100" ${ev.geofenceM===100?'selected':''}>100 m</option>
+                    <option value="200" ${ev.geofenceM===200?'selected':''}>200 m</option>
+                  </select></div>
+              </div>
+              <div><label class="block mb-1" style="color:${P.muted}">Dirección y referencia</label>
+                <input value="${ev.venue}" oninput="APP.eventMeta.venue=this.value" class="w-full px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color:${P.border}"/></div>
+              <div><label class="block mb-1" style="color:${P.muted}">Código de vestimenta / Nota</label>
+                <input value="${ev.dress}" oninput="APP.eventMeta.dress=this.value" class="w-full px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color:${P.border}"/></div>
+            </div>
+          ` : step === 2 ? `
+            <div class="space-y-3 text-xs">
+              <div class="font-bold text-sm">2. Editor de Invitación en Vivo (RF-01)</div>
+              <!-- Live Preview Ticket -->
+              <div class="rounded-[20px] p-4 text-white shadow-lg space-y-1.5" style="background:linear-gradient(135deg,${ev.gradStart},${ev.gradEnd})">
+                <div class="text-[11px] uppercase tracking-wider opacity-80">${ev.type} · Vista Previa</div>
+                <div class="text-lg font-extrabold font-display">${ev.title}</div>
+                <div class="text-xs opacity-90">${ev.dateText} · ${ev.venue}</div>
+                <div class="pt-1 text-[11px] opacity-85 flex items-center gap-1.5">${icon('music', 13)} ${ev.music}</div>
+              </div>
+              <div class="rounded-[20px] p-3.5 border space-y-2.5" style="background:${P.card};border-color:${P.border}">
+                <div class="font-semibold">Paleta de portada</div>
+                <div class="flex gap-2">
+                  <button onclick="APP.eventMeta.gradStart='#8B5CF6';APP.eventMeta.gradEnd='#2563EB';renderPhone();" class="flex-1 py-2 rounded-xl text-white font-semibold" style="background:linear-gradient(135deg,#8B5CF6,#2563EB)">Neón (Oficial)</button>
+                  <button onclick="APP.eventMeta.gradStart='#EC4899';APP.eventMeta.gradEnd='#FF8A65';renderPhone();" class="flex-1 py-2 rounded-xl text-white font-semibold" style="background:linear-gradient(135deg,#EC4899,#FF8A65)">Sunset</button>
+                  <button onclick="APP.eventMeta.gradStart='#0F766E';APP.eventMeta.gradEnd='#2563EB';renderPhone();" class="flex-1 py-2 rounded-xl text-white font-semibold" style="background:linear-gradient(135deg,#0F766E,#2563EB)">Océano</button>
+                </div>
+                <div class="font-semibold pt-1">Música de fondo</div>
+                <select onchange="APP.eventMeta.music=this.value;renderPhone();" class="w-full px-3 py-2 rounded-xl border bg-[#111827] text-white text-xs" style="border-color:${P.border}">
+                  <option>Tití Me Preguntó — Bad Bunny</option>
+                  <option>Levitating — Dua Lipa</option>
+                  <option>As It Was — Harry Styles</option>
+                </select>
+              </div>
+            </div>
+          ` : step === 3 ? `
+            <div class="rounded-[20px] p-4 border space-y-2.5 text-xs" style="background:${P.card};border-color:${P.border}">
+              <div class="font-bold text-sm">3. Módulos Activos</div>
+              ${[
+                ['chat_on', 'Chat global del evento'],
+                ['juegos_on', 'Juegos, quizzes y ranking'],
+                ['premios_on', 'Premios misteriosos'],
+                ['ubicacion_on', 'Mapa y ubicación en vivo'],
+                ['playlist_on', 'Playlist colaborativa']
+              ].map(([k, lbl]) => `
+                <div class="flex items-center justify-between py-1.5 border-b last:border-0" style="border-color:${P.border}">
+                  <span>${lbl}</span>
+                  <button onclick="APP.settings['${k}']=!APP.settings['${k}'];logSocket('Wizard toggle ${k}='+APP.settings['${k}']);renderPhone();" class="w-11 h-6 rounded-full p-0.5 transition flex items-center" style="background:${APP.settings[k] ? P.switchOn : '#374151'};justify-content:${APP.settings[k] ? 'flex-end' : 'flex-start'}">
+                    <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="rounded-[20px] p-4 border space-y-3 text-xs" style="background:${P.card};border-color:${P.border}">
+              <div class="font-bold text-sm">4. Invitar y Publicar (RF-11)</div>
+              <div class="p-3 rounded-xl border flex items-center justify-between" style="border-color:${P.border}">
+                <span class="mono">inviteme.app/v/valeria25</span>
+                <button onclick="showToast('🔗 Enlace único copiado','success')" class="text-[#8B5CF6] font-bold">Copiar</button>
+              </div>
+              <div class="flex items-center gap-3 p-3 rounded-xl border" style="border-color:${P.border}">
+                <div class="w-12 h-12 rounded-xl bg-white text-[#111827] flex items-center justify-center shrink-0">${icon('qr', 28)}</div>
+                <div><div class="font-bold">Código QR de Invitación</div><div style="color:${P.muted}">Comparte por WhatsApp, Instagram o SMS</div></div>
+              </div>
+              <button onclick="APP.eventEstado='publicado';showToast('🚀 ¡Evento publicado y listo!','success');go('invite');" class="w-full py-3 rounded-xl font-bold bg-[#C7F36B] text-[#111827]">Publicar Evento</button>
+            </div>
+          `}
+
+          <div class="flex gap-2">
+            ${step > 1 ? `<button onclick="APP.wizardStep--;renderPhone();" class="flex-1 py-2.5 rounded-xl border text-xs font-semibold" style="border-color:${P.border}">← Anterior</button>` : ''}
+            ${step < 4 ? `<button onclick="APP.wizardStep++;renderPhone();" class="flex-1 py-2.5 rounded-xl bg-[#7C3AED] text-white text-xs font-bold">Siguiente →</button>` : ''}
+          </div>
+        </div>`;
+      }
+
+      // 3. INVITATION (GUEST PRE-CHECKIN VIEW #7 — MATCHES §6.3 #1)
+      if (s === 'invite') {
+        const confirmedCount = APP.guests.filter(g => g.status === 'confirmado' || g.status === 'llego').length + 28;
+        return `<div class="p-4 space-y-3.5">
+          <!-- Ticket Brand Header -->
+          <div class="relative rounded-[20px] p-4 text-white overflow-hidden shadow-lg" style="background:linear-gradient(135deg,${ev.gradStart},${ev.gradEnd})">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/20">${ev.type} · Te invita ${ev.hostName}</span>
+              <span class="text-xs font-bold text-[#C7F36B]">✦</span>
+            </div>
+            <h2 class="text-2xl font-extrabold font-display mt-2">${ev.title}</h2>
+            <p class="text-xs opacity-90 mt-1">${ev.dress} · ${ev.notes}</p>
+          </div>
+
+          <!-- Live Countdown -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span style="color:${P.muted}">${cd.live ? 'Estado actual' : 'Empieza en'}</span>
+              <span class="px-2 py-0.5 rounded-full bg-[#60A5FA]/15 text-[#60A5FA] font-semibold">☀️ ${ev.weather}</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              ${[['d','días'],['h','horas'],['m','min'],['s','seg']].map(([k,lbl]) => `
+                <div class="rounded-2xl py-2.5 border" style="background:${P.card};border-color:${P.border}">
+                  <div class="text-lg font-extrabold font-display ${k==='s'?'text-[#FF8A65]':''}">${cd[k]}</div>
+                  <div class="text-[11px]" style="color:${P.muted}">${lbl}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Date & Location Card -->
+          <div class="rounded-[20px] p-3.5 border space-y-2 text-xs" style="background:${P.card};border-color:${P.border}">
+            <div class="font-bold text-sm">${ev.dateText}</div>
+            <div style="color:${P.muted}">${ev.venue} · ${ev.ref}</div>
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="go('map')" class="font-semibold flex items-center gap-1" style="color:${P.link}">${icon('pin', 14)} Ver en el mapa →</button>
+              ${APP.settings.lista_visible ? `<span style="color:${P.muted}">${confirmedCount} confirmados</span>` : ''}
+            </div>
+          </div>
+
+          <!-- RSVP Buttons + Companions -->
+          <div class="rounded-[20px] p-3.5 border space-y-2.5 text-xs" style="background:${P.card};border-color:${P.border}">
+            <div class="flex items-center justify-between">
+              <span class="font-bold">Tu Confirmación (RF-12)</span>
+              <div class="flex items-center gap-1.5">
+                <span style="color:${P.muted}">Acompañantes:</span>
+                <button onclick="APP.companions=Math.max(0,APP.companions-1);renderPhone()" class="w-6 h-6 rounded-lg border font-bold" style="border-color:${P.border}">−</button>
+                <span class="font-bold w-4 text-center">${APP.companions}</span>
+                <button onclick="APP.companions=Math.min(2,APP.companions+1);renderPhone()" class="w-6 h-6 rounded-lg border font-bold" style="border-color:${P.border}">+</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="APP.rsvp='asistire';logSocket('RSVP: asistire (+'+APP.companions+')');showToast('✓ ¡Asistencia confirmada!','success');renderPhone();" class="py-2.5 rounded-xl font-bold text-xs ${APP.rsvp==='asistire'?'bg-[#7C3AED] text-white':'border'}" style="${APP.rsvp!=='asistire'?`border-color:${P.border}`:''}">Asistiré</button>
+              <button onclick="APP.rsvp='quizas';logSocket('RSVP: quizas');renderPhone();" class="py-2.5 rounded-xl font-semibold text-xs ${APP.rsvp==='quizas'?'bg-[#F59E0B] text-[#111827]':'border'}" style="${APP.rsvp!=='quizas'?`border-color:${P.border}`:''}">Quizás</button>
+              <button onclick="APP.rsvp='no_asistire';logSocket('RSVP: no_asistire');renderPhone();" class="py-2.5 rounded-xl font-semibold text-xs ${APP.rsvp==='no_asistire'?'bg-[#EF4444] text-white':'border'}" style="${APP.rsvp!=='no_asistire'?`border-color:${P.border}`:''}">No podré</button>
+            </div>
+          </div>
+
+          <!-- Pre-Checkin Gate Card (§6.2) -->
+          ${!APP.checkinDone ? `
+            <div class="rounded-[20px] p-3.5 border flex items-center justify-between gap-3" style="background:${P.card};border-color:${P.border}">
+              <div class="text-xs">
+                <div class="font-bold flex items-center gap-1.5" style="color:${P.muted}">${icon('lock', 14)} Funciones en vivo bloqueadas</div>
+                <div style="color:${P.muted}">Cámara, juegos y ranking disponibles al llegar</div>
+              </div>
+              <button onclick="go('checkin')" class="px-3 py-2 rounded-xl text-xs font-extrabold shrink-0" style="background:${P.liveBg};color:${P.liveTxt}">Check-in</button>
+            </div>
+          ` : `
+            <button onclick="go('party')" class="w-full py-3 rounded-xl text-xs font-extrabold" style="background:${P.liveBg};color:${P.liveTxt}">✨ Ir al Modo Fiesta en Vivo →</button>
+          `}
+        </div>`;
+      }
+
+      // 4. HOST PANEL & GUEST MANAGEMENT (#5-6 — MATCHES §6.3 #2)
+      if (s === 'host') {
+        const cntConf = APP.guests.filter(g => g.status==='confirmado' || g.status==='llego').length + 28;
+        const cntPend = APP.guests.filter(g => g.status==='pendiente').length + 8;
+        const cntNo   = APP.guests.filter(g => g.status==='no_asistira').length + 3;
+        const cntHere = APP.guests.filter(g => g.status==='llego').length;
+        const filteredGuests = APP.guests.filter(g => APP.guestFilter==='todos' || g.status===APP.guestFilter);
+
+        return `<div class="p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-[#8B5CF6]">Panel del Host</div>
+              <h2 class="text-lg font-extrabold font-display">${ev.title}</h2>
+            </div>
+            <button onclick="go('camera');APP.cameraTab='mod';renderPhone();" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FF8A65] text-[#111827]">
+              Moderar (${APP.photos.filter(p=>p.status==='pendiente').length})
+            </button>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            <div class="rounded-2xl p-2 border" style="background:${P.card};border-color:${P.border}"><div class="text-base font-extrabold text-[#22C55E]">${cntConf}</div><div class="text-[10px]" style="color:${P.muted}">Confirmados</div></div>
+            <div class="rounded-2xl p-2 border" style="background:${P.card};border-color:${P.border}"><div class="text-base font-extrabold text-[#F59E0B]">${cntPend}</div><div class="text-[10px]" style="color:${P.muted}">Pendientes</div></div>
+            <div class="rounded-2xl p-2 border" style="background:${P.card};border-color:${P.border}"><div class="text-base font-extrabold text-[#EF4444]">${cntNo}</div><div class="text-[10px]" style="color:${P.muted}">No irán</div></div>
+            <div class="rounded-2xl p-2 border" style="background:${P.card};border-color:${P.border}"><div class="text-base font-extrabold text-[#C7F36B]">${cntHere}</div><div class="text-[10px]" style="color:${P.muted}">Llegaron</div></div>
+          </div>
+
+          <!-- Live Toggles (§6.3 #2 + RF-02) -->
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider" style="color:${P.muted}">Interruptores en tiempo real (RF-02)</div>
+            <div class="rounded-[20px] border divide-y text-xs overflow-hidden" style="background:${P.card};border-color:${P.border}">
+              ${[
+                ['chat_on', 'Chat global', 'Todos los invitados'],
+                ['juegos_on', 'Juegos y retos', '3 quizzes · 5 retos'],
+                ['premios_on', 'Premio misterioso', 'Se revela al cierre'],
+                ['ubicacion_on', 'Ubicación en vivo', 'Opcional para invitados'],
+                ['playlist_on', 'Playlist colaborativa', 'Spotify / YT Music'],
+                ['lista_visible', 'Lista de invitados visible', 'Privacidad asistentes']
+              ].map(([k, title, sub]) => `
+                <div class="px-3.5 py-2.5 flex items-center justify-between gap-2" style="border-color:${P.border}">
+                  <div>
+                    <div class="font-bold">${title}</div>
+                    <div class="text-[11px]" style="color:${P.muted}">${sub}</div>
+                  </div>
+                  <button onclick="APP.settings['${k}']=!APP.settings['${k}'];logSocket('emit event:settings_updated {${k}:'+APP.settings['${k}']+'}');showToast('${title}: '+(APP.settings['${k}']?'Activado':'Apagado')+' para todos');renderPhone();" class="w-11 h-6 rounded-full p-0.5 transition flex items-center shrink-0" style="background:${APP.settings[k] ? P.switchOn : '#374151'};justify-content:${APP.settings[k] ? 'flex-end' : 'flex-start'}">
+                    <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+                  </button>
+                </div>
+              `).join('')}
+              <!-- Album Mode Selector -->
+              <div class="px-3.5 py-2.5 flex items-center justify-between gap-2" style="border-color:${P.border}">
+                <div><div class="font-bold">Tipo de Álbum</div><div class="text-[11px]" style="color:${P.muted}">Destino de las fotos</div></div>
+                <select onchange="APP.settings.album_tipo=this.value;logSocket('album_tipo='+this.value);renderPhone();" class="px-2 py-1 rounded-lg border bg-[#111827] text-white text-xs" style="border-color:${P.border}">
+                  <option value="moderado" ${APP.settings.album_tipo==='moderado'?'selected':''}>Moderado</option>
+                  <option value="general" ${APP.settings.album_tipo==='general'?'selected':''}>General</option>
+                  <option value="privado_host" ${APP.settings.album_tipo==='privado_host'?'selected':''}>Privado Host</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filterable Guest List (RF-04) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider" style="color:${P.muted}">Invitados (RF-04)</span>
+              <button onclick="setEventLifecycle('cerrado');go('recap');" class="text-xs font-bold text-[#FF8A65]">Cerrar evento →</button>
+            </div>
+            <div class="flex gap-1 overflow-x-auto no-scrollbar text-[11px]">
+              ${[['todos','Todos'],['llego','Llegó'],['confirmado','Confirmado'],['pendiente','Pendiente']].map(([f,l]) => `
+                <button onclick="APP.guestFilter='${f}';renderPhone()" class="px-2.5 py-1 rounded-full border shrink-0 ${APP.guestFilter===f?'bg-[#7C3AED] text-white border-[#7C3AED]':'opacity-70'}" style="border-color:${P.border}">${l}</button>
+              `).join('')}
+            </div>
+            <div class="rounded-[20px] border divide-y text-xs" style="background:${P.card};border-color:${P.border}">
+              ${filteredGuests.map((g, i) => `
+                <div class="px-3 py-2 flex items-center justify-between gap-2" style="border-color:${P.border}">
+                  <div class="min-w-0">
+                    <div class="font-bold truncate">${g.name} ${g.role==='co_host'?'<span class="text-[10px] text-[#8B5CF6]">(Co-host)</span>':''}</div>
+                    <div class="text-[11px]" style="color:${P.muted}">${g.handle} · ${g.pts} pts</div>
+                  </div>
+                  ${g.status==='llego'
+                    ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#22C55E]/20 text-[#22C55E]">✓ Llegó</span>`
+                    : `<button onclick="approveGuest(${APP.guests.indexOf(g)})" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-[#C7F36B] text-[#111827]">Aprobar</button>`
+                  }
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // 5. EVENT MAP & LIVE LOCATION (#8)
+      if (s === 'map') {
+        const friends = APP.settings.ubicacion_on ? APP.guests.filter(g => g.status !== 'llego' && g.status !== 'no_asistira') : [];
+        return `<div class="p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold font-display">Mapa del Evento</h2>
+              <p class="text-xs" style="color:${P.muted}">${ev.venue} · Geocerca ${ev.geofenceM}m</p>
+            </div>
+            <button onclick="showToast('🗺️ Abriendo ruta en Google Maps / Waze...')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#2563EB] text-white">Ir en ruta</button>
+          </div>
+
+          <!-- Interactive Vector Map -->
+          <div class="relative h-56 rounded-[20px] border overflow-hidden" style="background:#0F172A;border-color:${P.border}">
+            <svg viewBox="0 0 340 220" class="w-full h-full">
+              <!-- Street grid -->
+              <path d="M0 55 L340 45 M0 115 L340 125 M0 175 L340 165 M75 0 L65 220 M170 0 L180 220 M265 0 L255 220" stroke="#1E293B" stroke-width="5"/>
+              <path d="M0 115 L340 125 M170 0 L180 220" stroke="#334155" stroke-width="7"/>
+              <!-- Geofence radius -->
+              <circle cx="175" cy="110" r="64" fill="#8B5CF6" fill-opacity="0.14" stroke="#C7F36B" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <!-- Venue Pin -->
+              <circle cx="175" cy="110" r="10" fill="#7C3AED" stroke="#F8FAFC" stroke-width="2.5"/>
+              <text x="175" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#F8FAFC">Terraza Piantini</text>
+              <!-- Host POIs (§3.2 #3) -->
+              <g onclick="showToast('🅿️ Parqueo Torre Piantini · Nivel S1')"><circle cx="122" cy="86" r="8" fill="#2563EB"/><text x="122" y="89" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">P</text></g>
+              <g onclick="showToast('🚪 Entrada Portón Negro, 2do piso')"><circle cx="212" cy="130" r="8" fill="#FF8A65"/><text x="212" y="133" text-anchor="middle" font-size="8" font-weight="700" fill="#111827">E</text></g>
+              <!-- Friend Avatars -->
+              ${APP.settings.ubicacion_on ? `
+                <g><circle cx="92" cy="148" r="11" fill="#C7F36B"/><text x="92" y="152" text-anchor="middle" font-size="9" font-weight="800" fill="#111827">SM</text></g>
+                <g><circle cx="258" cy="68" r="11" fill="#8B5CF6"/><text x="258" y="72" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">DM</text></g>
+              ` : ''}
+            </svg>
+            <div class="absolute bottom-2 left-2 px-2.5 py-1 rounded-xl bg-black/70 text-[11px] text-white">
+              📍 POIs: Parqueo (P) · Entrada (E)
+            </div>
+          </div>
+
+          <!-- Privacy-First Location Switch (§11.1 & §11.2) -->
+          <div class="rounded-[20px] p-3.5 border space-y-2.5 text-xs" style="background:${P.card};border-color:${P.border}">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold">Compartir mi ubicación en vivo</div>
+                <div class="text-[11px]" style="color:${P.muted}">${APP.checkinDone ? 'Desactivada automáticamente al hacer check-in' : 'Solo visible para este evento; sin historial'}</div>
+              </div>
+              <button ${APP.checkinDone?'disabled':''} onclick="APP.shareLocation=!APP.shareLocation;logSocket('ubicacion_vivo='+APP.shareLocation);renderPhone();" class="w-11 h-6 rounded-full p-0.5 transition flex items-center shrink-0 ${APP.checkinDone?'opacity-40':''}" style="background:${APP.shareLocation ? P.switchOn : '#374151'};justify-content:${APP.shareLocation ? 'flex-end' : 'flex-start'}">
+                <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+              </button>
+            </div>
+            <!-- Manual "En camino" alternative without GPS -->
+            <div class="flex gap-2 pt-1">
+              <input value="${APP.manualStatusText}" oninput="APP.manualStatusText=this.value" placeholder="Estado sin GPS (ej. En camino)" class="flex-1 px-2.5 py-1.5 rounded-xl border bg-transparent text-xs" style="border-color:${P.border}"/>
+              <button onclick="showToast('Estado manual actualizado','success')" class="px-3 py-1.5 rounded-xl font-bold bg-[#7C3AED] text-white">Enviar</button>
+            </div>
+          </div>
+
+          <!-- Friends on the way -->
+          <div class="rounded-[20px] p-3.5 border space-y-2 text-xs" style="background:${P.card};border-color:${P.border}">
+            <div class="font-bold">En camino ahora</div>
+            ${!APP.settings.ubicacion_on
+              ? `<div style="color:${P.muted}">El Host apagó la ubicación en vivo para este evento.</div>`
+              : friends.map(f => `<div class="flex items-center justify-between"><span>${f.name}</span><span class="text-[#60A5FA] font-semibold">${f.eta}</span></div>`).join('')
+            }
+          </div>
+        </div>`;
+      }
+
+      // 6. CHECK-IN SCREEN (#9 — MATCHES §6.3 #3 & §4.4)
+      if (s === 'checkin') {
+        return `<div class="p-4 space-y-4">
+          <div class="text-center space-y-1">
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${APP.inGeofence ? 'bg-[#C7F36B]/20 text-[#C7F36B]' : 'bg-[#F59E0B]/20 text-[#F59E0B]'}">
+              ● ${APP.inGeofence ? 'Estás dentro de la geocerca (42 m)' : 'Fuera del radio del local (380 m)'}
+            </span>
+          </div>
+
+          <!-- Radar Illustration -->
+          <div class="relative h-44 flex items-center justify-center">
+            <div class="absolute w-36 h-36 rounded-full border border-[#8B5CF6]/40 radar-ring"></div>
+            <div class="absolute w-28 h-28 rounded-full border border-[#8B5CF6]/30"></div>
+            <div class="w-16 h-16 rounded-2xl bg-[#1F2937] border border-[#8B5CF6] flex items-center justify-center shadow-lg text-[#C7F36B]">
+              ${icon('pin', 28)}
+            </div>
+            <button onclick="APP.inGeofence=!APP.inGeofence;renderPhone()" class="absolute bottom-0 text-[11px] underline" style="color:${P.link}">
+              Simular ${APP.inGeofence ? 'salir' : 'entrar'} a geocerca
+            </button>
+          </div>
+
+          <div class="space-y-1 text-center">
+            <h2 class="text-2xl font-extrabold font-display">${APP.checkinDone ? '¡Llegada confirmada!' : '¡Ya llegaste!'}</h2>
+            <p class="text-xs" style="color:${P.muted}">Confirma tu llegada para desbloquear la cámara, los juegos y el ranking en vivo.</p>
+          </div>
+
+          <!-- Locked Modules Chips -->
+          <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+            ${[['Cámara', APP.checkinDone], ['Juegos', APP.checkinDone], ['Ranking', APP.checkinDone]].map(([n, ok]) => `
+              <div class="rounded-xl p-2 border" style="background:${P.card};border-color:${ok ? '#22C55E' : P.border}">
+                <div class="font-bold">${ok ? '✓' : '🔒'} ${n}</div>
+                <div style="color:${P.muted}">${ok ? 'Desbloqueado' : 'Bloqueado'}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Primary GPS CTA -->
+          <button ${!APP.inGeofence ? 'disabled' : ''} onclick="unlockCheckin('gps')" class="w-full py-3.5 rounded-xl font-extrabold text-sm transition ${!APP.inGeofence ? 'opacity-40' : ''}" style="background:${P.liveBg};color:${P.liveTxt}">
+            ${APP.checkinDone ? '✓ Check-in Listo — Ir a Fiesta' : 'Confirmar llegada (GPS)'}
+          </button>
+
+          <!-- Manual Alternatives (Always available §11.2 / RNF-03) -->
+          <div class="rounded-[20px] p-3.5 border space-y-2.5 text-xs" style="background:${P.card};border-color:${P.border}">
+            <div class="font-bold">Alternativa manual sin GPS (RNF-03)</div>
+            <div class="flex gap-2">
+              <input id="checkinCodeInput" maxlength="4" placeholder="Código (ej. 2509)" class="flex-1 px-3 py-2 rounded-xl border bg-transparent mono font-bold tracking-widest text-center" style="border-color:${P.border}"/>
+              <button onclick="const v=document.getElementById('checkinCodeInput').value.trim(); if(v==='2509'){unlockCheckin('codigo')} else {showToast('Código incorrecto. Usa 2509 para probar.','warn')}" class="px-4 py-2 rounded-xl font-bold bg-[#7C3AED] text-white">Validar</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="unlockCheckin('qr')" class="py-2 rounded-xl border font-semibold flex items-center justify-center gap-1.5" style="border-color:${P.border}">${icon('qr', 14)} Escanear QR</button>
+              <button onclick="unlockCheckin('aprobacion_host')" class="py-2 rounded-xl border font-semibold" style="border-color:${P.border}">Pedir aprobación</button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // 7. MODO FIESTA, GAMES & RANKING (#10, #14, #15 — MATCHES §6.3 #4)
+      if (s === 'party') {
+        const sorted = [...APP.guests].filter(g => g.status === 'llego' || g.isMe).sort((a,b) => b.pts - a.pts);
+        const top3 = [sorted[1], sorted[0], sorted[2]].filter(Boolean);
+        const q = QUIZ_QUESTIONS[APP.quizIdx];
+
+        return `<div class="p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-[#C7F36B]">Modo Fiesta · En vivo</div>
+              <h2 class="text-lg font-extrabold font-display">${ev.title}</h2>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#22C55E]/20 text-[#22C55E]">✓ Llegaste</span>
+          </div>
+
+          <!-- Sub-tabs inside Modo Fiesta -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-xs">
+            ${[['hub','Hub'],['quiz','Quiz'],['vote','Votación'],['bingo','Bingo'],['rank','Ranking']].map(([id,lbl]) => `
+              <button onclick="APP.partyTab='${id}';renderPhone()" class="px-3 py-1.5 rounded-full font-semibold shrink-0 border ${APP.partyTab===id?'bg-[#7C3AED] text-white border-[#7C3AED]':'opacity-75'}" style="border-color:${P.border}">${lbl}</button>
+            `).join('')}
+          </div>
+
+          ${!APP.settings.juegos_on ? `
+            <div class="rounded-[20px] p-5 border text-center text-xs space-y-2" style="background:${P.card};border-color:${P.border}">
+              <div class="font-bold text-sm">Juegos pausados por el Host</div>
+              <p style="color:${P.muted}">El anfitrión apagó temporalmente los juegos desde el Panel de Funciones.</p>
+            </div>
+          ` : APP.partyTab === 'hub' ? `
+            <!-- Active Flash Mission (§6.3 #4) -->
+            <div class="rounded-[20px] p-4 text-white space-y-3 shadow-lg" style="background:linear-gradient(135deg,#8B5CF6,#2563EB)">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-[#C7F36B]">⚡ MISIÓN RELÁMPAGO</span>
+                <span>02:41</span>
+              </div>
+              <div class="text-base font-extrabold font-display leading-snug">Foto grupal con 5 personas que no conocías</div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-sm font-extrabold text-[#C7F36B]">+200 pts</span>
+                <button onclick="go('camera')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#C7F36B] text-[#111827]">Abrir cámara</button>
+              </div>
+            </div>
+
+            <!-- Podium Top 3 -->
+            <div class="rounded-[20px] p-4 border space-y-3" style="background:${P.card};border-color:${P.border}">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold">Ranking en Vivo</span>
+                <button onclick="APP.partyTab='rank';renderPhone()" style="color:${P.link}" class="font-semibold">Ver todo →</button>
+              </div>
+              <div class="grid grid-cols-3 gap-2 items-end text-center pt-1">
+                ${top3.map((g, i) => {
+                  const isFirst = i === 1;
+                  const rankNum = isFirst ? 1 : (i === 0 ? 2 : 3);
+                  const hCls = isFirst ? 'h-24 bg-[#C7F36B] text-[#111827]' : (rankNum===2 ? 'h-20 bg-[#111827]/70 text-white border border-white/10' : 'h-16 bg-[#7C3AED] text-white');
+                  return `<div>
+                    <div class="text-xs font-bold truncate">${g.isMe ? 'Tú' : g.name.split(' ')[0]}</div>
+                    <div class="text-[11px] mb-1" style="color:${P.muted}">${g.pts.toLocaleString()}</div>
+                    <div class="rounded-t-2xl ${hCls} flex items-center justify-center text-xl font-extrabold font-display">${rankNum}</div>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Mystery Prize Locked Card -->
+            ${APP.settings.premios_on ? `
+              <div onclick="showToast('🎁 Se revela al cierre o al llegar a 1,500 pts')" class="cursor-pointer rounded-[20px] p-3.5 border border-[#FF8A65]/40 flex items-center gap-3" style="background:${P.card}">
+                <div class="w-10 h-10 rounded-xl bg-[#FF8A65]/20 text-[#FF8A65] flex items-center justify-center shrink-0">${icon('gift', 20)}</div>
+                <div class="text-xs">
+                  <div class="font-bold text-[#FF8A65]">Premio Misterioso</div>
+                  <div style="color:${P.muted}">Oculto con candado · Se revela al cierre</div>
+                </div>
+              </div>
+            ` : ''}
+          ` : APP.partyTab === 'quiz' ? `
+            <div class="rounded-[20px] p-4 border space-y-3 text-xs" style="background:${P.card};border-color:${P.border}">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-[#8B5CF6]">Quiz en Vivo · Pregunta ${APP.quizIdx + 1}/${QUIZ_QUESTIONS.length}</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#FF8A65]/20 text-[#FF8A65] font-bold">15s</span>
+              </div>
+              <div class="text-base font-extrabold font-display">${q.q}</div>
+              <div class="space-y-2">
+                ${q.opts.map((opt, idx) => `
+                  <button onclick="answerQuiz(${idx})" class="w-full text-left px-3.5 py-2.5 rounded-xl border font-semibold transition flex items-center justify-between" style="border-color:${APP.quizAnswered && idx===q.ans ? '#22C55E' : P.border};background:${APP.quizAnswered && idx===q.ans ? 'rgba(34,197,94,0.18)' : 'transparent'}">
+                    <span>${opt}</span>
+                    ${APP.quizAnswered && idx===q.ans ? '<span class="text-[#22C55E]">✓ +140 pts</span>' : ''}
+                  </button>
+                `).join('')}
+              </div>
+              ${APP.quizAnswered ? `<button onclick="APP.quizIdx=(APP.quizIdx+1)%QUIZ_QUESTIONS.length;APP.quizAnswered=false;renderPhone()" class="w-full py-2.5 rounded-xl font-bold bg-[#7C3AED] text-white">Siguiente pregunta →</button>` : ''}
+            </div>
+          ` : APP.partyTab === 'vote' ? `
+            <div class="rounded-[20px] p-4 border space-y-3 text-xs" style="background:${P.card};border-color:${P.border}">
+              <div class="font-bold text-sm">Votación: Alma de la Fiesta (+150 pts al ganador)</div>
+              ${['Camila Soto', 'Andrés Peña', 'Emily Brito'].map((nom, idx) => {
+                const pct = APP.votedParty === idx ? 48 : (idx === 0 ? 36 : 16);
+                return `<button onclick="APP.votedParty=${idx};addMyPoints(50,'Voto en fiesta')" class="w-full text-left p-3 rounded-xl border space-y-1.5" style="border-color:${APP.votedParty===idx ? '#C7F36B' : P.border}">
+                  <div class="flex justify-between font-bold"><span>${nom}</span><span>${pct}%</span></div>
+                  <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-[#C7F36B]" style="width:${pct}%"></div></div>
+                </button>`;
+              }).join('')}
+            </div>
+          ` : APP.partyTab === 'bingo' ? `
+            <div class="rounded-[20px] p-4 border space-y-3 text-xs" style="background:${P.card};border-color:${P.border}">
+              <div class="flex items-center justify-between"><span class="font-bold text-sm">Bingo Social (3×3)</span><span class="text-[#C7F36B] font-bold">+300 línea</span></div>
+              <div class="grid grid-cols-3 gap-2">
+                ${['Nació en otro país','Usa verde lima','Es de INTEC','Cantó karaoke','Trajo cámara','Llegó antes','Conoce al Host','Foto grupal','Bailó salsa'].map((txt, idx) => `
+                  <button onclick="toggleBingo(${idx})" class="aspect-square p-1.5 rounded-xl border text-[11px] font-semibold flex items-center justify-center text-center transition ${APP.bingoChecked[idx]?'bg-[#C7F36B] text-[#111827] border-[#C7F36B]':''}" style="${!APP.bingoChecked[idx]?`border-color:${P.border}`:''}">${txt}</button>
+                `).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="rounded-[20px] border divide-y text-xs" style="background:${P.card};border-color:${P.border}">
+              ${sorted.map((g, idx) => `
+                <div class="px-3.5 py-2.5 flex items-center justify-between" style="border-color:${P.border}">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-lg font-extrabold flex items-center justify-center ${idx===0?'bg-[#C7F36B] text-[#111827]':'bg-white/10'}">${idx+1}</span>
+                    <div><div class="font-bold">${g.isMe ? 'Tú (Mario B.)' : g.name}</div><div class="text-[11px]" style="color:${P.muted}">${g.badges} insignias</div></div>
+                  </div>
+                  <span class="font-extrabold font-display">${g.pts.toLocaleString()} pts</span>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>`;
+      }
+
+      // 8. CAMERA, ALBUM & HOST MODERATION (#11, #12, #13)
+      if (s === 'camera') {
+        const pendingPhotos = APP.photos.filter(p => p.status === 'pendiente');
+        const albumList = APP.photos.filter(p => p.status === 'aprobada' && (
+          APP.albumFilter==='todas' || (APP.albumFilter==='mias' && p.isMine) || (APP.albumFilter==='retos' && p.isChallenge)
+        ));
+
+        return `<div class="p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold font-display">Cámara y Álbum</h2>
+            <span class="text-xs px-2 py-0.5 rounded-full border font-semibold" style="border-color:${P.border}">Álbum: ${APP.settings.album_tipo}</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 text-xs">
+            <button onclick="APP.cameraTab='cam';renderPhone()" class="py-1.5 rounded-xl font-semibold ${APP.cameraTab==='cam'?'bg-[#7C3AED] text-white':'border'}" style="${APP.cameraTab!=='cam'?`border-color:${P.border}`:''}">Cámara</button>
+            <button onclick="APP.cameraTab='album';renderPhone()" class="py-1.5 rounded-xl font-semibold ${APP.cameraTab==='album'?'bg-[#7C3AED] text-white':'border'}" style="${APP.cameraTab!=='album'?`border-color:${P.border}`:''}">Álbum (${albumList.length})</button>
+            <button onclick="APP.cameraTab='mod';renderPhone()" class="py-1.5 rounded-xl font-semibold ${APP.cameraTab==='mod'?'bg-[#FF8A65] text-[#111827]':'border'}" style="${APP.cameraTab!=='mod'?`border-color:${P.border}`:''}">Mod (${pendingPhotos.length})</button>
+          </div>
+
+          ${APP.cameraTab === 'cam' ? `
+            <div class="space-y-3">
+              <!-- Viewfinder -->
+              <div class="relative h-72 rounded-[24px] overflow-hidden border-2 flex flex-col justify-between p-4 text-white" style="border-color:#8B5CF6;background:${APP.cameraFilter==='neon'?'linear-gradient(135deg,#311068,#1E3A8A)':APP.cameraFilter==='bw'?'linear-gradient(135deg,#1F2937,#4B5563)':'linear-gradient(135deg,#1E1B4B,#0F172A)'}">
+                <div class="flex justify-between items-center text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded-full bg-black/50">${APP.cameraFrame}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-black/50">Sin EXIF GPS (§11.3)</span>
+                </div>
+                <div class="text-center space-y-1 opacity-85">
+                  <div class="text-4xl">📸</div>
+                  <div class="text-xs font-semibold">Visor Cámara InviteMe</div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] border-t border-white/20 pt-2">
+                  <span>✨ ${ev.title}</span>
+                  <span>9 ene · @mariob</span>
+                </div>
+              </div>
+
+              <!-- Filter & Frame Chips -->
+              <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-xs">
+                ${[['normal','Normal'],['neon','Neón'],['bw','B&N']].map(([id,l]) => `
+                  <button onclick="APP.cameraFilter='${id}';renderPhone()" class="px-3 py-1 rounded-full border shrink-0 ${APP.cameraFilter===id?'bg-[#C7F36B] text-[#111827] font-bold border-[#C7F36B]':''}" style="${APP.cameraFilter!==id?`border-color:${P.border}`:''}">${l}</button>
+                `).join('')}
+              </div>
+
+              ${APP.offlineQueue.length > 0 ? `
+                <div class="rounded-xl p-2.5 bg-[#F59E0B]/20 text-[#F59E0B] text-xs font-semibold flex items-center justify-between">
+                  <span>⏳ ${APP.offlineQueue.length} foto(s) en cola local SQLite</span>
+                  ${!APP.offlineMode ? `<button onclick="flushOfflineQueue()" class="underline font-bold">Subir ahora</button>` : '<span>Esperando señal</span>'}
+                </div>
+              ` : ''}
+
+              <button onclick="capturePhoto()" class="w-full py-3.5 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2" style="background:${P.liveBg};color:${P.liveTxt}">
+                ${icon('camera', 18)} Capturar Foto del Evento
+              </button>
+            </div>
+          ` : APP.cameraTab === 'album' ? `
+            <div class="space-y-3 text-xs">
+              <div class="flex gap-1.5">
+                ${[['todas','Todas'],['mias','Mías'],['retos','Retos']].map(([f,l]) => `
+                  <button onclick="APP.albumFilter='${f}';renderPhone()" class="px-3 py-1 rounded-full border ${APP.albumFilter===f?'bg-[#7C3AED] text-white border-[#7C3AED]':''}" style="${APP.albumFilter!==f?`border-color:${P.border}`:''}">${l}</button>
+                `).join('')}
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                ${albumList.map(p => `
+                  <div class="rounded-[18px] overflow-hidden border" style="background:${P.card};border-color:${P.border}">
+                    <div class="h-28 p-2 flex flex-col justify-between text-white" style="background:${p.bg}">
+                      <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/40 self-start">${p.tag}</span>
+                      <span class="text-[10px] opacity-85">${p.time}</span>
+                    </div>
+                    <div class="p-2 flex items-center justify-between">
+                      <span class="font-bold truncate">${p.author.split(' ')[0]}</span>
+                      <button onclick="showToast('Foto reportada al Host para revisión (§11.3)','warn')" class="text-[10px]" style="color:${P.muted}">Reportar</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : `
+            <!-- Host Swipe Moderation Inbox (§3.2 #1 & RF-15) -->
+            <div class="space-y-3 text-xs">
+              <div style="color:${P.muted}">Bandeja rápida Host/Co-host: aprueba fotos y suma puntos al ranking.</div>
+              ${pendingPhotos.length === 0
+                ? `<div class="rounded-[20px] p-6 border text-center font-semibold" style="background:${P.card};border-color:${P.border}">✓ Todo moderado al día</div>`
+                : pendingPhotos.slice(0,1).map(p => `
+                  <div class="rounded-[20px] overflow-hidden border shadow-lg" style="background:${P.card};border-color:${P.border}">
+                    <div class="h-52 p-4 flex flex-col justify-between text-white" style="background:${p.bg}">
+                      <span class="px-2.5 py-1 rounded-full bg-black/50 self-start font-bold">${p.tag}</span>
+                      <div><div class="font-bold text-sm">${p.author}</div><div class="opacity-80">${p.time}</div></div>
+                    </div>
+                    <div class="p-3 grid grid-cols-2 gap-2">
+                      <button onclick="moderatePhoto(${p.id}, false)" class="py-2.5 rounded-xl font-bold bg-[#EF4444]/15 text-[#EF4444]">✕ Rechazar</button>
+                      <button onclick="moderatePhoto(${p.id}, true)" class="py-2.5 rounded-xl font-bold bg-[#22C55E] text-[#111827]">✓ Aprobar (+120)</button>
+                    </div>
+                  </div>
+                `).join('')
+              }
+            </div>
+          `}
+        </div>`;
+      }
+
+      // 9. CHAT & COLLABORATIVE PLAYLIST (#16)
+      if (s === 'chat') {
+        const sortedSongs = [...APP.songs].sort((a,b) => b.votes - a.votes);
+        return `<div class="p-4 flex flex-col h-full space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold font-display">Comunidad del Evento</h2>
+            <div class="flex gap-1 text-xs">
+              ${APP.settings.chat_on ? `<button onclick="APP.chatTab='chat';renderPhone()" class="px-2.5 py-1 rounded-xl font-semibold ${APP.chatTab==='chat'?'bg-[#7C3AED] text-white':'border'}" style="${APP.chatTab!=='chat'?`border-color:${P.border}`:''}">Chat</button>` : ''}
+              ${APP.settings.playlist_on ? `<button onclick="APP.chatTab='playlist';renderPhone()" class="px-2.5 py-1 rounded-xl font-semibold ${APP.chatTab==='playlist'?'bg-[#7C3AED] text-white':'border'}" style="${APP.chatTab!=='playlist'?`border-color:${P.border}`:''}">Playlist</button>` : ''}
+            </div>
+          </div>
+
+          ${APP.chatTab === 'chat' && APP.settings.chat_on ? `
+            <!-- Pinned Poll -->
+            <div class="rounded-2xl p-3 border text-xs space-y-2" style="background:${P.card};border-color:${P.border}">
+              <div class="font-bold">📊 Encuesta rápida: ¿A qué hora partimos el bizcocho?</div>
+              <div class="grid grid-cols-2 gap-2">
+                ${['10:30 p.m.', '11:30 p.m.'].map((opt, idx) => `
+                  <button onclick="APP.pollVoted=${idx};renderPhone()" class="py-1.5 px-2.5 rounded-xl border font-semibold ${APP.pollVoted===idx?'bg-[#C7F36B] text-[#111827] border-[#C7F36B]':''}" style="${APP.pollVoted!==idx?`border-color:${P.border}`:''}">${opt} ${APP.pollVoted===idx?'✓':''}</button>
+                `).join('')}
+              </div>
+            </div>
+            <!-- Messages -->
+            <div class="flex-1 overflow-y-auto space-y-2 text-xs pr-1">
+              ${APP.messages.map(m => `
+                <div class="rounded-2xl p-3 border ${m.pinned?'border-[#8B5CF6]/50':''}" style="background:${m.isMine?'#7C3AED':P.card};color:${m.isMine?'#fff':P.text};border-color:${m.pinned?'#8B5CF6':P.border}">
+                  <div class="flex justify-between text-[11px] opacity-75 mb-0.5"><span class="font-bold">${m.author}</span><span>${m.time}</span></div>
+                  <div>${m.text}</div>
+                </div>
+              `).join('')}
+            </div>
+            <!-- Composer -->
+            <div class="flex gap-2 pt-1">
+              <input id="chatMsgInput" placeholder="Escribe en el chat del evento..." class="flex-1 px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color:${P.border}"/>
+              <button onclick="sendChatMsg()" class="px-3.5 py-2 rounded-xl bg-[#7C3AED] text-white font-bold">${icon('send', 15)}</button>
+            </div>
+          ` : `
+            <!-- Collaborative Playlist (RF-14) -->
+            <div class="flex-1 space-y-2.5 text-xs overflow-y-auto">
+              <div class="flex items-center justify-between">
+                <span style="color:${P.muted}">Vota las próximas canciones</span>
+                <button onclick="showToast('🎧 Playlist exportada a Spotify','success')" class="text-[#22C55E] font-bold">Exportar Spotify</button>
+              </div>
+              ${sortedSongs.map(sg => `
+                <div class="rounded-2xl p-3 border flex items-center justify-between gap-2" style="background:${P.card};border-color:${P.border}">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-[#8B5CF6]/20 text-[#8B5CF6] flex items-center justify-center shrink-0">${icon('music', 16)}</div>
+                    <div class="min-w-0"><div class="font-bold truncate">${sg.title}</div><div class="text-[11px]" style="color:${P.muted}">${sg.artist} · por ${sg.by}</div></div>
+                  </div>
+                  <button onclick="voteSong(${sg.id})" class="px-2.5 py-1.5 rounded-xl border font-bold shrink-0 ${sg.voted?'bg-[#C7F36B] text-[#111827] border-[#C7F36B]':''}" style="${!sg.voted?`border-color:${P.border}`:''}">▲ ${sg.votes}</button>
+                </div>
+              `).join('')}
+              <div class="flex gap-2 pt-2">
+                <input id="newSongInput" placeholder="Proponer canción..." class="flex-1 px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color:${P.border}"/>
+                <button onclick="addSong()" class="px-3.5 py-2 rounded-xl bg-[#7C3AED] text-white font-bold">+</button>
+              </div>
+            </div>
+          `}
+        </div>`;
+      }
+
+      // 10. RECAP, MYSTERY REWARD REVEAL & PROFILE BADGES (#17-18)
+      if (s === 'recap') {
+        const sorted = [...APP.guests].sort((a,b) => b.pts - a.pts);
+        return `<div class="p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-[#FF8A65]">${APP.eventEstado==='cerrado' ? 'Evento Cerrado · Recuerdos' : 'Perfil y Resultados'}</div>
+              <h2 class="text-lg font-extrabold font-display">Recap & Logros</h2>
+            </div>
+            <button onclick="showToast('📦 Descargando tus datos JSON (Ley 172-13)...','info')" class="text-xs font-semibold underline" style="color:${P.link}">Mis datos</button>
+          </div>
+
+          <!-- Mystery Reward Box Reveal (§5.3) -->
+          <div onclick="if(!APP.mysteryRevealed){APP.mysteryRevealed=true;fireConfetti();logSocket('Premio misterioso revelado!');renderPhone();}" class="cursor-pointer rounded-[20px] p-4 border-2 border-[#FF8A65] space-y-2 text-center transition" style="background:${APP.mysteryRevealed ? 'linear-gradient(135deg,#FF8A65,#7C3AED)' : P.card};color:${APP.mysteryRevealed ? '#fff' : P.text}">
+            <div class="text-2xl">${APP.mysteryRevealed ? '👑🎉' : '🎁🔒'}</div>
+            <div class="text-sm font-extrabold font-display">
+              ${APP.mysteryRevealed ? '¡Premio Revelado: Rey/Reina de la Noche + Botella de Vino!' : 'Premio Misterioso (Toca para revelar)'}
+            </div>
+            <div class="text-xs opacity-85">Ganador actual: ${sorted[0].name} (${sorted[0].pts.toLocaleString()} pts)</div>
+          </div>
+
+          <!-- Event Recap Stats (§3.3) -->
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="rounded-2xl p-3 border" style="background:${P.card};border-color:${P.border}"><div class="text-lg font-extrabold">48</div><div style="color:${P.muted}">Asistentes</div></div>
+            <div class="rounded-2xl p-3 border" style="background:${P.card};border-color:${P.border}"><div class="text-lg font-extrabold">${APP.photos.length + 138}</div><div style="color:${P.muted}">Fotos</div></div>
+            <div class="rounded-2xl p-3 border" style="background:${P.card};border-color:${P.border}"><div class="text-lg font-extrabold">18</div><div style="color:${P.muted}">Retos</div></div>
+          </div>
+
+          <!-- 1-Question Rating (§3.3) -->
+          <div class="rounded-[20px] p-3.5 border text-center space-y-2 text-xs" style="background:${P.card};border-color:${P.border}">
+            <div class="font-bold">¿Qué tal estuvo ${ev.title}?</div>
+            <div class="flex justify-center gap-2 text-xl">
+              ${[1,2,3,4,5].map(st => `<button onclick="APP.feedbackStars=${st};showToast('¡Gracias por calificar con '+${st}+'★!','success');renderPhone()">${st <= APP.feedbackStars ? '⭐' : '☆'}</button>`).join('')}
+            </div>
+          </div>
+
+          <!-- 7 Official Badges (§5.2) -->
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider" style="color:${P.muted}">Insignias de Perfil (${APP.unlockedBadges.length}/7)</div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              ${BADGES_CATALOG.map(b => {
+                const has = APP.unlockedBadges.includes(b.code);
+                return `<div class="rounded-2xl p-2.5 border ${has?'':'opacity-45'}" style="background:${P.card};border-color:${has?'#C7F36B':P.border}">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold truncate">${b.name}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#8B5CF6]/20 text-[#8B5CF6]">${b.lvl}</span>
+                  </div>
+                  <div class="text-[11px]" style="color:${P.muted}">${b.desc}</div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>`;
+      }
+      return '';
+    }
+
+    // =========================================================================
+    // DYNAMIC BOTTOM BAR (§6 & §6.2 — CHANGES BASED ON CHECK-IN & ROLE)
+    // =========================================================================
+    function renderBottomNav() {
+      const P = pal();
+      const nav = document.getElementById('phoneBottomNav');
+      nav.style.background = P.card;
+      nav.style.borderColor = P.border;
+
+      const insideEvent = ['invite', 'map', 'checkin', 'party', 'camera', 'chat'].includes(APP.screen);
+
+      let items;
+      if (APP.eventEstado === 'cerrado' && insideEvent) {
+        items = [
+          { id: 'recap',  label: 'Resultados', ic: 'trophy', locked: false },
+          { id: 'camera', label: 'Álbum',      ic: 'images', locked: false },
+          { id: 'chat',   label: 'Chat',       ic: 'chat',   locked: !APP.settings.chat_on }
+        ];
+      } else if (insideEvent && APP.checkinDone) {
+        // Post Check-in bar (§6.2): Fiesta · Cámara · Juegos · Ranking · Chat
+        items = [
+          { id: 'party',  label: 'Fiesta',  ic: 'spark',   locked: false, tab: 'hub' },
+          { id: 'camera', label: 'Cámara',  ic: 'camera',  locked: false },
+          { id: 'party',  label: 'Juegos',  ic: 'gamepad', locked: !APP.settings.juegos_on, tab: 'quiz' },
+          { id: 'party',  label: 'Ranking', ic: 'trophy',  locked: !APP.settings.juegos_on, tab: 'rank' },
+          { id: 'chat',   label: 'Chat',    ic: 'chat',    locked: !APP.settings.chat_on && !APP.settings.playlist_on }
+        ];
+      } else if (insideEvent) {
+        // Pre Check-in bar (§6.2): Invitación · Mapa · Chat + Locked
+        items = [
+          { id: 'invite',  label: 'Invitación', ic: 'ticket',  locked: false },
+          { id: 'map',     label: 'Mapa',       ic: 'map',     locked: false },
+          { id: 'checkin', label: 'Check-in',   ic: 'pin',     locked: false },
+          { id: 'camera',  label: 'Cámara',     ic: 'lock',    locked: true },
+          { id: 'chat',    label: 'Chat',       ic: 'chat',    locked: !APP.settings.chat_on }
+        ];
+      } else {
+        // Main 5-tab app bar (§6): Inicio · Eventos · Crear (+) · Recuerdos · Perfil
+        items = [
+          { id: 'home',   label: 'Inicio',    ic: 'home',     locked: false },
+          { id: 'host',   label: 'Panel Host',ic: 'sliders',  locked: false },
+          { id: 'create', label: 'Crear',     ic: 'plus',     locked: false },
+          { id: 'invite', label: 'Evento',    ic: 'ticket',   locked: false },
+          { id: 'recap',  label: 'Perfil',    ic: 'user',     locked: false }
+        ];
+      }
+
+      nav.innerHTML = `<div class="grid gap-1" style="grid-template-columns:repeat(${items.length},1fr)">
+        ${items.map(it => {
+          const isActive = APP.screen === it.id && (!it.tab || APP.partyTab === it.tab);
+          const col = it.locked ? P.lockIcon : (isActive ? (APP.theme==='dark' ? '#C7F36B' : '#7C3AED') : P.muted);
+          return `<button onclick="${it.tab ? `APP.partyTab='${it.tab}';` : ''}go('${it.id}')" class="flex flex-col items-center justify-center py-1 gap-0.5 text-[11px] font-semibold transition" style="color:${col}">
+            ${icon(it.ic, 18)}
+            <span class="truncate max-w-full">${it.label}</span>
+          </button>`;
+        }).join('')}
+      </div>`;
+    }
+
+    // =========================================================================
+    // INTERACTIVE HANDLERS
+    // =========================================================================
+    function approveGuest(idx) {
+      APP.guests[idx].status = 'llego';
+      APP.guests[idx].eta = 'En el local';
+      if (APP.guests[idx].isMe) APP.checkinDone = true;
+      logSocket(`Host aprobó llegada de ${APP.guests[idx].name}`);
+      showToast(`✓ ${APP.guests[idx].name} marcado como Llegó`, 'success');
+      renderPhone();
+    }
+
+    function answerQuiz(idx) {
+      if (APP.quizAnswered) return;
+      APP.quizAnswered = true;
+      const q = QUIZ_QUESTIONS[APP.quizIdx];
+      if (idx === q.ans) {
+        if (!APP.unlockedBadges.includes('BRAINBOX')) APP.unlockedBadges.push('BRAINBOX');
+        addMyPoints(140, 'Quiz correcto + rapidez');
+      } else {
+        showToast('Respuesta incorrecta — ¡intenta la siguiente!', 'warn');
+        renderPhone();
+      }
+    }
+
+    function toggleBingo(idx) {
+      APP.bingoChecked[idx] = !APP.bingoChecked[idx];
+      if (APP.bingoChecked.filter(Boolean).length >= 5) {
+        addMyPoints(150, 'Avance en Bingo Social');
+      } else {
+        renderPhone();
+      }
+    }
+
+    function capturePhoto() {
+      const photoObj = {
+        id: Date.now(),
+        author: 'Tú (Mario B.)',
+        time: 'Ahora',
+        tag: APP.cameraFrame,
+        status: APP.settings.album_tipo === 'general' ? 'aprobada' : 'pendiente',
+        bg: 'linear-gradient(135deg,#8B5CF6,#C7F36B)',
+        isMine: true,
+        isChallenge: true
+      };
+      if (APP.offlineMode) {
+        APP.offlineQueue.push(photoObj);
+        logSocket('Offline: foto guardada en cola local Drift/SQLite');
+        showToast('📥 Sin señal: foto respaldada en cola local (RNF-05)', 'warn');
+      } else {
+        APP.photos.unshift(photoObj);
+        logSocket(`Foto subida a álbum "${APP.settings.album_tipo}" (EXIF eliminado)`);
+        showToast(APP.settings.album_tipo==='general' ? '📸 Publicada en Álbum General' : '📸 Enviada a moderación del Host', 'success');
+      }
+      renderPhone();
+    }
+
+    function flushOfflineQueue() {
+      while (APP.offlineQueue.length) {
+        APP.photos.unshift(APP.offlineQueue.pop());
+      }
+      logSocket('WorkManager: cola local sincronizada al 100%');
+      showToast('✓ Fotos de cola local subidas sin pérdidas', 'success');
+      renderPhone();
+    }
+
+    function moderatePhoto(id, approve) {
+      const p = APP.photos.find(x => x.id === id);
+      if (!p) return;
+      p.status = approve ? 'aprobada' : 'rechazada';
+      if (approve) {
+        if (!APP.unlockedBadges.includes('PAPARAZZI')) APP.unlockedBadges.push('PAPARAZZI');
+        addMyPoints(120, `Foto aprobada de ${p.author.split(' ')[0]}`);
+      } else {
+        logSocket(`Foto #${id} rechazada por Host`);
+        showToast('Foto rechazada', 'warn');
+        renderPhone();
+      }
+    }
+
+    function sendChatMsg() {
+      const inp = document.getElementById('chatMsgInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      APP.messages.push({ id: Date.now(), author: 'Tú (Mario B.)', time: 'Ahora', text: txt, isMine: true });
+      inp.value = '';
+      logSocket('Socket.IO message:send → sala event:valeria25');
+      renderPhone();
+    }
+
+    function voteSong(id) {
+      const sg = APP.songs.find(x => x.id === id);
+      if (!sg) return;
+      sg.voted = !sg.voted;
+      sg.votes += sg.voted ? 1 : -1;
+      logSocket(`Playlist vote: "${sg.title}" (${sg.votes})`);
+      renderPhone();
+    }
+
+    function addSong() {
+      const inp = document.getElementById('newSongInput');
+      const title = inp.value.trim();
+      if (!title) return;
+      APP.songs.push({ id: Date.now(), title, artist: 'Propuesta invitado', votes: 1, by: 'Tú', voted: true });
+      inp.value = '';
+      showToast(`🎵 "${title}" agregada a la playlist`, 'success');
+      renderPhone();
+    }
+
+    // =========================================================================
+    // SIMULATOR & STUDIO CHROME
+    // =========================================================================
+    function renderPhone() {
+      const P = pal();
+      const ps = document.getElementById('phoneScreen');
+      ps.style.background = P.bg;
+      ps.style.color = P.text;
+      document.getElementById('phoneStatusBar').style.color = P.text;
+      document.getElementById('islandDot').classList.toggle('hidden', !APP.checkinDone);
+      document.getElementById('offlineBadge').classList.toggle('hidden', !APP.offlineMode);
+
+      document.getElementById('screenBody').innerHTML = renderScreenContent();
+      renderBottomNav();
+      renderQuickScreenChips();
+    }
+
+    function renderQuickScreenChips() {
+      document.getElementById('quickScreenChips').innerHTML = SCREENS.map(sc => {
+        const active = APP.screen === sc.id;
+        return `<button onclick="APP.screen='${sc.id}';renderPhone();renderSimControls();" class="px-2.5 py-1 rounded-full text-xs font-semibold border shrink-0 transition ${active ? 'bg-[#7C3AED] text-white border-[#7C3AED]' : 'border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${sc.title}</button>`;
+      }).join('');
+    }
+
+    function renderSimControls() {
+      document.getElementById('roleGuestBtn').className = `flex-1 py-1.5 rounded-lg font-semibold transition ${APP.role==='guest'?'bg-[#7C3AED] text-white':'text-[var(--muted-foreground)]'}`;
+      document.getElementById('roleHostBtn').className  = `flex-1 py-1.5 rounded-lg font-semibold transition ${APP.role==='host'?'bg-[#7C3AED] text-white':'text-[var(--muted-foreground)]'}`;
+      document.getElementById('themeDarkBtn').className = `flex-1 py-1.5 rounded-lg font-semibold transition ${APP.theme==='dark'?'bg-[#111827] text-white':'text-[var(--muted-foreground)]'}`;
+      document.getElementById('themeLightBtn').className= `flex-1 py-1.5 rounded-lg font-semibold transition ${APP.theme==='light'?'bg-white text-[#111827] shadow':'text-[var(--muted-foreground)]'}`;
+
+      const st = document.getElementById('simEventStateBadge');
+      const mapSt = {
+        publicado: ['Publicado (Previa)', 'bg-[#8B5CF6]/20 text-[#8B5CF6]'],
+        en_vivo:   ['En Vivo',            'bg-[#C7F36B] text-[#111827]'],
+        cerrado:   ['Cerrado (Recap)',    'bg-[#FF8A65] text-[#111827]']
+      };
+      st.textContent = mapSt[APP.eventEstado][0];
+      st.className = `px-2 py-0.5 rounded-full font-bold ${mapSt[APP.eventEstado][1]}`;
+
+      document.getElementById('simCheckinStatus').textContent = APP.checkinDone
+        ? `Confirmado (${APP.checkinType}) — Modo Fiesta activo`
+        : 'Bloqueado: cámara y juegos con candado';
+      const cb = document.getElementById('simCheckinBtn');
+      cb.textContent = APP.checkinDone ? 'Bloquear' : 'Desbloquear';
+      cb.className = `px-2.5 py-1.5 rounded-xl font-bold transition ${APP.checkinDone ? 'bg-[#EF4444]/20 text-[#EF4444]' : 'bg-[#C7F36B] text-[#111827]'}`;
+
+      const ob = document.getElementById('simOfflineBtn');
+      ob.textContent = APP.offlineMode ? 'Sin Red (ON)' : 'Online';
+      ob.className = `px-2.5 py-1.5 rounded-xl border font-bold ${APP.offlineMode ? 'bg-[#F59E0B] text-[#111827] border-[#F59E0B]' : 'border-[var(--border)]'}`;
+
+      document.getElementById('socketLog').innerHTML = APP.logs.map(l => `<div>${l}</div>`).join('');
+    }
+
+    function setRole(r) {
+      APP.role = r;
+      if (r === 'host' && !['host','camera'].includes(APP.screen)) APP.screen = 'host';
+      if (r === 'guest' && APP.screen === 'host') APP.screen = 'invite';
+      logSocket(`Cambio de rol → ${r}`);
+      renderPhone();
+      renderSimControls();
+    }
+
+    function setPhoneTheme(t) {
+      APP.theme = t;
+      renderPhone();
+      renderSimControls();
+    }
+
+    function setEventLifecycle(state) {
+      APP.eventEstado = state;
+      logSocket(`Estado del evento → ${state}`);
+      renderPhone();
+      renderSimControls();
+    }
+
+    function toggleCheckinCheat() {
+      if (APP.checkinDone) {
+        APP.checkinDone = false;
+        APP.checkinType = null;
+        if (['party','camera'].includes(APP.screen)) APP.screen = 'invite';
+        logSocket('Simulador: check-in revertido (bloqueado)');
+      } else {
+        unlockCheckin('gps');
+      }
+      renderPhone();
+      renderSimControls();
+    }
+
+    function toggleOfflineMode() {
+      APP.offlineMode = !APP.offlineMode;
+      logSocket(`Red dispositivo: ${APP.offlineMode ? 'OFFLINE (Modo Avión)' : 'ONLINE'}`);
+      if (!APP.offlineMode && APP.offlineQueue.length > 0) flushOfflineQueue();
+      renderPhone();
+      renderSimControls();
+    }
+
+    function resetPrototype() {
+      APP = defaultState();
+      renderPhone();
+      renderSimControls();
+    }
+
+    function setStudioMode(mode) {
+      studioMode = mode;
+      ['proto','canvas','system'].forEach(m => {
+        document.getElementById('view' + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle('hidden', m !== mode);
+        const btn = document.getElementById('tab' + m.charAt(0).toUpperCase() + m.slice(1));
+        btn.className = m === mode
+          ? 'px-3 py-1.5 rounded-lg font-semibold bg-[#7C3AED] text-white transition'
+          : 'px-3 py-1.5 rounded-lg font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition';
+      });
+      if (mode === 'canvas') renderFigmaCanvas();
+      if (mode === 'system') renderDesignSystem();
+    }
+
+    // =========================================================================
+    // FIGMA ARTBOARD SVG GENERATOR (EXPORTABLE VECTOR ARTBOARDS)
+    // =========================================================================
+    function generateScreenSVG(sc) {
+      const ev = APP.eventMeta;
+      const gid = `imBrand_${sc.id}`;
+      const bodyMarkup = {
+        home: `
+          <text x="24" y="92" font-size="13" fill="#94A3B8">Hola, Mario</text>
+          <text x="24" y="118" font-size="24" font-weight="800" fill="#F8FAFC">Tus Eventos</text>
+          <rect x="24" y="140" width="342" height="168" rx="20" fill="url(#${gid})"/>
+          <text x="42" y="172" font-size="12" font-weight="700" fill="#C7F36B">EN VIVO AHORA</text>
+          <text x="42" y="206" font-size="24" font-weight="800" fill="#FFFFFF">${ev.title}</text>
+          <text x="42" y="230" font-size="13" fill="#E2E8F0">${ev.dateText} · Terraza Piantini</text>
+          <rect x="42" y="256" width="132" height="34" rx="12" fill="#C7F36B"/>
+          <text x="108" y="278" text-anchor="middle" font-size="13" font-weight="800" fill="#111827">Abrir evento</text>
+          <rect x="24" y="330" width="342" height="82" rx="20" fill="#1F2937"/>
+          <text x="42" y="362" font-size="15" font-weight="700" fill="#F8FAFC">After Office INTEC</text>
+          <text x="42" y="386" font-size="12" fill="#94A3B8">Sáb 16 ene · Invitación pendiente</text>
+          <rect x="266" y="352" width="84" height="34" rx="12" fill="#7C3AED"/>
+          <text x="308" y="374" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Asistiré</text>`,
+        create: `
+          <text x="24" y="96" font-size="22" font-weight="800" fill="#F8FAFC">Crear Evento (Paso 2/4)</text>
+          <rect x="24" y="114" width="166" height="6" rx="3" fill="#C7F36B"/>
+          <rect x="196" y="114" width="170" height="6" rx="3" fill="#374151"/>
+          <rect x="24" y="138" width="342" height="144" rx="20" fill="url(#${gid})"/>
+          <text x="42" y="172" font-size="12" fill="#E2E8F0">VISTA PREVIA INVITACIÓN</text>
+          <text x="42" y="206" font-size="24" font-weight="800" fill="#FFFFFF">${ev.title}</text>
+          <text x="42" y="232" font-size="13" fill="#E2E8F0">${ev.music}</text>
+          <rect x="24" y="302" width="342" height="220" rx="20" fill="#1F2937"/>
+          <text x="42" y="336" font-size="15" font-weight="700" fill="#F8FAFC">Personalizar Plantilla y Música</text>
+          <rect x="42" y="356" width="96" height="40" rx="12" fill="#7C3AED"/>
+          <rect x="148" y="356" width="96" height="40" rx="12" fill="#EC4899"/>
+          <rect x="254" y="356" width="96" height="40" rx="12" fill="#0F766E"/>`,
+        invite: `
+          <rect x="24" y="76" width="342" height="162" rx="20" fill="url(#${gid})"/>
+          <text x="42" y="110" font-size="12" font-weight="600" fill="#E2E8F0">Cumpleaños · Te invita Valeria</text>
+          <text x="42" y="150" font-size="28" font-weight="800" fill="#FFFFFF">${ev.title}</text>
+          <text x="42" y="182" font-size="13" fill="#E2E8F0">Smart Casual · 27 °C, despejado</text>
+          <rect x="24" y="260" width="78" height="72" rx="16" fill="#1F2937"/>
+          <rect x="112" y="260" width="78" height="72" rx="16" fill="#1F2937"/>
+          <rect x="200" y="260" width="78" height="72" rx="16" fill="#1F2937"/>
+          <rect x="288" y="260" width="78" height="72" rx="16" fill="#1F2937"/>
+          <text x="63" y="298" text-anchor="middle" font-size="22" font-weight="800" fill="#F8FAFC">12</text>
+          <text x="151" y="298" text-anchor="middle" font-size="22" font-weight="800" fill="#F8FAFC">04</text>
+          <text x="239" y="298" text-anchor="middle" font-size="22" font-weight="800" fill="#F8FAFC">37</text>
+          <text x="327" y="298" text-anchor="middle" font-size="22" font-weight="800" fill="#FF8A65">09</text>
+          <rect x="24" y="352" width="342" height="96" rx="20" fill="#1F2937"/>
+          <text x="42" y="384" font-size="15" font-weight="700" fill="#F8FAFC">${ev.dateText}</text>
+          <text x="42" y="408" font-size="13" fill="#94A3B8">Terraza Piantini, Santo Domingo</text>
+          <text x="42" y="432" font-size="13" font-weight="600" fill="#60A5FA">Ver en el mapa →</text>
+          <rect x="24" y="470" width="164" height="46" rx="12" fill="#7C3AED"/>
+          <text x="106" y="498" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">Asistiré</text>
+          <rect x="202" y="470" width="164" height="46" rx="12" fill="#1F2937" stroke="#8B5CF6"/>
+          <text x="284" y="498" text-anchor="middle" font-size="14" font-weight="700" fill="#A78BFA">No podré</text>`,
+        host: `
+          <text x="24" y="88" font-size="12" font-weight="700" fill="#8B5CF6">Panel del Host</text>
+          <text x="24" y="114" font-size="24" font-weight="800" fill="#F8FAFC">${ev.title}</text>
+          <rect x="24" y="134" width="106" height="68" rx="16" fill="#1F2937"/>
+          <rect x="142" y="134" width="106" height="68" rx="16" fill="#1F2937"/>
+          <rect x="260" y="134" width="106" height="68" rx="16" fill="#1F2937"/>
+          <text x="77" y="168" text-anchor="middle" font-size="22" font-weight="800" fill="#22C55E">32</text>
+          <text x="195" y="168" text-anchor="middle" font-size="22" font-weight="800" fill="#F59E0B">9</text>
+          <text x="313" y="168" text-anchor="middle" font-size="22" font-weight="800" fill="#EF4444">4</text>
+          <text x="24" y="232" font-size="13" font-weight="700" fill="#94A3B8">FUNCIONES DEL EVENTO</text>
+          <rect x="24" y="246" width="342" height="58" rx="16" fill="#1F2937"/>
+          <text x="42" y="280" font-size="14" font-weight="700" fill="#F8FAFC">Chat global</text>
+          <rect x="304" y="263" width="44" height="24" rx="12" fill="#C7F36B"/>
+          <rect x="24" y="314" width="342" height="58" rx="16" fill="#1F2937"/>
+          <text x="42" y="348" font-size="14" font-weight="700" fill="#F8FAFC">Juegos y retos</text>
+          <rect x="304" y="331" width="44" height="24" rx="12" fill="#C7F36B"/>
+          <rect x="24" y="382" width="342" height="58" rx="16" fill="#1F2937"/>
+          <text x="42" y="416" font-size="14" font-weight="700" fill="#F8FAFC">Premio misterioso</text>
+          <rect x="304" y="399" width="44" height="24" rx="12" fill="#C7F36B"/>`,
+        map: `
+          <text x="24" y="96" font-size="22" font-weight="800" fill="#F8FAFC">Mapa del Evento</text>
+          <rect x="24" y="118" width="342" height="260" rx="20" fill="#0F172A" stroke="#334155"/>
+          <circle cx="195" cy="248" r="76" fill="#8B5CF6" fill-opacity="0.18" stroke="#C7F36B" stroke-dasharray="6 4"/>
+          <circle cx="195" cy="248" r="12" fill="#7C3AED" stroke="#FFFFFF" stroke-width="3"/>
+          <circle cx="130" cy="210" r="12" fill="#C7F36B"/>
+          <rect x="24" y="398" width="342" height="90" rx="20" fill="#1F2937"/>
+          <text x="42" y="434" font-size="15" font-weight="700" fill="#F8FAFC">Compartir mi ubicación</text>
+          <text x="42" y="460" font-size="12" fill="#94A3B8">Opcional · Se apaga al hacer check-in</text>`,
+        checkin: `
+          <rect x="95" y="76" width="200" height="28" rx="14" fill="#1F2937"/>
+          <text x="195" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#C7F36B">● Estás dentro de la geocerca</text>
+          <circle cx="195" cy="220" r="72" fill="none" stroke="#8B5CF6" stroke-opacity="0.4"/>
+          <circle cx="195" cy="220" r="34" fill="#1F2937" stroke="#8B5CF6" stroke-width="2"/>
+          <text x="195" y="336" text-anchor="middle" font-size="28" font-weight="800" fill="#F8FAFC">¡Ya llegaste!</text>
+          <text x="195" y="364" text-anchor="middle" font-size="13" fill="#94A3B8">Confirma tu llegada para desbloquear todo</text>
+          <rect x="24" y="454" width="342" height="52" rx="14" fill="#C7F36B"/>
+          <text x="195" y="486" text-anchor="middle" font-size="15" font-weight="800" fill="#111827">Confirmar llegada</text>
+          <text x="195" y="534" text-anchor="middle" font-size="13" font-weight="600" fill="#60A5FA">Prefiero usar un código (2509)</text>`,
+        party: `
+          <text x="24" y="88" font-size="12" font-weight="700" fill="#C7F36B">Modo Fiesta · En Vivo</text>
+          <text x="24" y="114" font-size="24" font-weight="800" fill="#F8FAFC">${ev.title}</text>
+          <rect x="24" y="136" width="342" height="148" rx="20" fill="url(#${gid})"/>
+          <text x="42" y="168" font-size="12" font-weight="700" fill="#C7F36B">⚡ MISIÓN RELÁMPAGO · 02:41</text>
+          <text x="42" y="204" font-size="18" font-weight="800" fill="#FFFFFF">Foto grupal con 5 personas</text>
+          <rect x="220" y="232" width="128" height="36" rx="12" fill="#C7F36B"/>
+          <text x="284" y="255" text-anchor="middle" font-size="13" font-weight="800" fill="#111827">Abrir cámara</text>
+          <rect x="24" y="304" width="342" height="184" rx="20" fill="#1F2937"/>
+          <text x="42" y="336" font-size="14" font-weight="700" fill="#F8FAFC">Ranking en Vivo</text>
+          <rect x="148" y="370" width="94" height="100" rx="12" fill="#C7F36B"/>
+          <rect x="44" y="394" width="94" height="76" rx="12" fill="#111827"/>
+          <rect x="252" y="410" width="94" height="60" rx="12" fill="#7C3AED"/>`,
+        camera: `
+          <text x="24" y="96" font-size="22" font-weight="800" fill="#F8FAFC">Cámara y Álbum</text>
+          <rect x="24" y="120" width="342" height="340" rx="24" fill="#1E1B4B" stroke="#8B5CF6" stroke-width="2"/>
+          <text x="195" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="#F8FAFC">Marco: ${ev.title}</text>
+          <rect x="24" y="486" width="342" height="52" rx="14" fill="#C7F36B"/>
+          <text x="195" y="518" text-anchor="middle" font-size="15" font-weight="800" fill="#111827">Capturar Foto</text>`,
+        chat: `
+          <text x="24" y="96" font-size="22" font-weight="800" fill="#F8FAFC">Chat y Playlist</text>
+          <rect x="24" y="122" width="342" height="78" rx="18" fill="#1F2937" stroke="#8B5CF6"/>
+          <text x="42" y="152" font-size="12" font-weight="700" fill="#8B5CF6">Valeria (Host) · Fijado</text>
+          <text x="42" y="176" font-size="13" fill="#F8FAFC">Portón negro, 2do piso · Wi-Fi: Valeria25</text>
+          <rect x="24" y="218" width="276" height="68" rx="18" fill="#1F2937"/>
+          <text x="42" y="256" font-size="13" fill="#F8FAFC">¡Ya empezó el quiz en vivo!</text>
+          <rect x="90" y="302" width="276" height="68" rx="18" fill="#7C3AED"/>
+          <text x="110" y="340" font-size="13" fill="#FFFFFF">Voy subiendo para la foto 📸</text>`,
+        recap: `
+          <text x="24" y="96" font-size="22" font-weight="800" fill="#F8FAFC">Recap y Logros</text>
+          <rect x="24" y="122" width="342" height="120" rx="20" fill="#1F2937" stroke="#FF8A65" stroke-width="2"/>
+          <text x="195" y="174" text-anchor="middle" font-size="16" font-weight="800" fill="#FF8A65">Premio Misterioso</text>
+          <text x="195" y="202" text-anchor="middle" font-size="13" fill="#94A3B8">Rey/Reina de la Noche · Revelación al cierre</text>
+          <rect x="24" y="264" width="164" height="86" rx="18" fill="#1F2937" stroke="#C7F36B"/>
+          <text x="42" y="300" font-size="14" font-weight="700" fill="#F8FAFC">Primero en llegar</text>
+          <text x="42" y="324" font-size="12" fill="#C7F36B">Bronce · Desbloqueado</text>
+          <rect x="202" y="264" width="164" height="86" rx="18" fill="#1F2937" stroke="#C7F36B"/>
+          <text x="220" y="300" font-size="14" font-weight="700" fill="#F8FAFC">Fiestero frecuente</text>
+          <text x="220" y="324" font-size="12" fill="#C7F36B">Perfil · Permanente</text>`
+      };
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+        <defs>
+          <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#2563EB"/>
+          </linearGradient>
+        </defs>
+        <rect width="390" height="844" rx="36" fill="#111827"/>
+        <text x="28" y="34" font-size="13" font-weight="700" fill="#F8FAFC">9:41</text>
+        <rect x="145" y="18" width="100" height="24" rx="12" fill="#000000"/>
+        <text x="362" y="34" text-anchor="end" font-size="12" font-weight="600" fill="#F8FAFC">100%</text>
+        ${bodyMarkup[sc.id] || ''}
+        <rect x="0" y="760" width="390" height="84" fill="#1F2937"/>
+        <text x="195" y="800" text-anchor="middle" font-size="12" fill="#94A3B8">InviteMe · ${sc.title} (${sc.num})</text>
+      </svg>`;
+    }
+
+    function copyScreenSVG(id) {
+      const sc = SCREENS.find(x => x.id === id);
+      if (!sc) return;
+      navigator.clipboard?.writeText(generateScreenSVG(sc));
+      showToast(`✓ SVG de "${sc.title}" copiado — Pega directo en Figma (Ctrl+V)`, 'success');
+    }
+
+    function downloadScreenSVG(id) {
+      const sc = SCREENS.find(x => x.id === id);
+      if (!sc) return;
+      const blob = new Blob([generateScreenSVG(sc)], { type: 'image/svg+xml' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `inviteme_${sc.id}.svg`;
+      a.click();
+    }
+
+    function downloadAllFigmaSVGs() {
+      const w = 430 * 5 + 80;
+      const h = 920 * 2 + 120;
+      const artboards = SCREENS.map((sc, i) => {
+        const col = i % 5, row = Math.floor(i / 5);
+        const x = 40 + col * 430, y = 70 + row * 920;
+        const inner = generateScreenSVG(sc).replace(/<svg[^>]*>|<\/svg>/g, '');
+        return `<g transform="translate(${x}, ${y})">
+          <text x="0" y="-14" font-size="16" font-weight="700" fill="#94A3B8">${sc.num} · ${sc.title}</text>
+          ${inner}
+        </g>`;
+      }).join('\n');
+
+      const master = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+        <rect width="${w}" height="${h}" fill="#1A1D24"/>
+        <text x="40" y="38" font-size="22" font-weight="800" fill="#F8FAFC">InviteMe — Tablero Maestro Figma (10 Pantallas)</text>
+        ${artboards}
+      </svg>`;
+      const blob = new Blob([master], { type: 'image/svg+xml' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'inviteme_figma_master_10_screens.svg';
+      a.click();
+    }
+
+    function downloadTokensJSON() {
+      const tokens = {
+        brand: 'InviteMe',
+        colors: { primary: '#8B5CF6', primaryStrong: '#7C3AED', secondary: '#2563EB', lime: '#C7F36B', coral: '#FF8A65', darkBg: '#111827', darkCard: '#1F2937', lightBg: '#F8FAFC', mutedDark: '#94A3B8' },
+        radii: { button: '12px', card: '20px', sheet: '28px' },
+        fonts: { display: 'Plus Jakarta Sans', body: 'Inter' }
+      };
+      const blob = new Blob([JSON.stringify(tokens, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'inviteme_figma_tokens.json';
+      a.click();
+    }
+
+    // =========================================================================
+    // RENDER FIGMA ARTBOARD CANVAS & DESIGN SYSTEM
+    // =========================================================================
+    function renderFigmaCanvas() {
+      const stages = ['1. Previa', '2. Llegada & Fiesta', '3. Host & Cierre'];
+      document.getElementById('figmaCanvasStages').innerHTML = stages.map(st => {
+        const list = SCREENS.filter(sc => sc.stage === st);
+        return `<div class="space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#252932] border border-white/10 text-xs font-bold text-white">
+            <span class="w-2 h-2 rounded-full bg-[#0D99FF]"></span>
+            <span>${st}</span>
+            <span class="text-[#94A3B8]">(${list.length} frames)</span>
+          </div>
+          <div class="flex flex-nowrap overflow-x-auto pb-3 gap-4 items-start custom-scroll">
+            ${list.map((sc, idx) => `
+              <div class="flex items-center gap-3 shrink-0">
+                <div onclick="selectedCanvasId='${sc.id}';renderFigmaInspector();" class="cursor-pointer group w-[225px] rounded-2xl border transition p-2 bg-[#111827] ${selectedCanvasId===sc.id ? 'border-[#0D99FF] ring-2 ring-[#0D99FF]/30' : 'border-white/15 hover:border-[#8B5CF6]'}">
+                  <div class="flex items-center justify-between text-[11px] mb-2 px-1">
+                    <span class="font-bold text-[#0D99FF] truncate">${sc.num} ${sc.title}</span>
+                    <span class="text-[#94A3B8]">390×844</span>
+                  </div>
+                  <div class="aspect-[390/844] w-full rounded-xl overflow-hidden border border-white/10 bg-[#111827]">
+                    ${generateScreenSVG(sc).replace('width="390" height="844"', 'width="100%" height="100%"')}
+                  </div>
+                  <div class="mt-2 flex gap-1.5">
+                    <button onclick="event.stopPropagation();setStudioMode('proto');go('${sc.id}')" class="flex-1 py-1.5 rounded-lg bg-[#7C3AED] text-white text-[11px] font-bold">Probar ▶</button>
+                    <button onclick="event.stopPropagation();downloadScreenSVG('${sc.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#1F2937] text-[#F8FAFC] text-[11px] font-semibold border border-white/10">SVG</button>
+                  </div>
+                </div>
+                ${idx < list.length - 1 ? `<div class="flex flex-col items-center text-[#0D99FF] text-xs font-bold shrink-0"><span>──→</span></div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      }).join('');
+      renderFigmaInspector();
+    }
+
+    function renderFigmaInspector() {
+      const sc = SCREENS.find(x => x.id === selectedCanvasId) || SCREENS[0];
+      document.getElementById('figmaInspectorBody').innerHTML = `
+        <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-1">
+          <div class="font-bold text-sm">${sc.num} · ${sc.title}</div>
+          <div class="text-[var(--muted-foreground)]">${sc.desc}</div>
+        </div>
+        <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-1.5">
+          <div class="font-bold">Propiedades Auto-Layout</div>
+          <div class="flex justify-between"><span>Frame Size</span><span class="mono">390 × 844 px</span></div>
+          <div class="flex justify-between"><span>Padding H/V</span><span class="mono">16 px / 16 px</span></div>
+          <div class="flex justify-between"><span>Radios</span><span class="mono">12 / 20 / 28 px</span></div>
+          <div class="flex justify-between"><span>Display Font</span><span class="mono">Plus Jakarta Sans</span></div>
+          <div class="flex justify-between"><span>Body Font</span><span class="mono">Inter</span></div>
+        </div>
+        <div class="space-y-2">
+          <button onclick="setStudioMode('proto');go('${sc.id}')" class="w-full py-2.5 rounded-xl bg-[#7C3AED] text-white font-bold">Abrir en Prototipo ▶</button>
+          <button onclick="copyScreenSVG('${sc.id}')" class="w-full py-2.5 rounded-xl border border-[var(--border)] font-semibold hover:border-[#8B5CF6]">Copiar SVG (Pegar en Figma)</button>
+          <button onclick="downloadScreenSVG('${sc.id}')" class="w-full py-2.5 rounded-xl border border-[var(--border)] font-semibold hover:border-[#8B5CF6]">Descargar ${sc.id}.svg</button>
+        </div>
+      `;
+    }
+
+    function renderDesignSystem() {
+      const colors = [
+        ['Violeta eléctrico', '#8B5CF6', 'Primario marca / íconos'],
+        ['Violeta intenso',   '#7C3AED', 'Botón primario (5.7:1 AA)'],
+        ['Azul intenso',      '#2563EB', 'Enlaces / mapa / gradiente'],
+        ['Verde lima',        '#C7F36B', 'Check-in / logros (13.9:1)'],
+        ['Coral',             '#FF8A65', 'Premio misterioso / alertas'],
+        ['Negro azulado',     '#111827', 'Fondo oscuro predeterminado'],
+        ['Grafito',           '#1F2937', 'Tarjetas modo oscuro'],
+        ['Blanco nube',       '#F8FAFC', 'Texto oscuro / fondo claro'],
+        ['Niebla',            '#94A3B8', 'Texto secundario oscuro'],
+        ['Éxito',             '#22C55E', 'Confirmado / Llegó']
+      ];
+      document.getElementById('paletteGrid').innerHTML = colors.map(([n, hex, use]) => `
+        <div class="rounded-xl border border-[var(--border)] overflow-hidden bg-[var(--background)]">
+          <div class="h-12" style="background:${hex}"></div>
+          <div class="p-2.5 space-y-0.5">
+            <div class="font-bold">${n}</div>
+            <div class="mono text-[var(--muted-foreground)]">${hex}</div>
+            <div class="text-[11px] text-[var(--muted-foreground)]">${use}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('svgExportGrid').innerHTML = SCREENS.map(sc => `
+        <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between gap-2">
+          <div>
+            <div class="font-bold">${sc.num} · ${sc.title}</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${sc.desc}</div>
+          </div>
+          <div class="flex gap-1.5 pt-1">
+            <button onclick="copyScreenSVG('${sc.id}')" class="flex-1 py-1.5 rounded-lg bg-[#7C3AED] text-white font-semibold">Copiar SVG</button>
+            <button onclick="downloadScreenSVG('${sc.id}')" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] font-semibold">⬇</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // LIVE COUNTDOWN TICKER
+    setInterval(() => {
+      if (APP.eventEstado === 'publicado' && APP.countdownSec > 0) {
+        APP.countdownSec--;
+        if (APP.screen === 'invite' || APP.screen === 'home') renderPhone();
+      }
+    }, 1000);
+
+    // INIT (apply standalone studio tokens on body only if host iframe didn't inject --background)
+    if (!getComputedStyle(document.documentElement).getPropertyValue('--background').trim()) {
+      const s = document.body.style;
+      s.setProperty('--background', '#0F141E');
+      s.setProperty('--card', '#182030');
+      s.setProperty('--foreground', '#F8FAFC');
+      s.setProperty('--muted-foreground', '#94A3B8');
+      s.setProperty('--border', 'rgba(255,255,255,0.12)');
+      s.setProperty('--card-border', 'rgba(255,255,255,0.12)');
+    }
+    setStudioMode('proto');
+    renderPhone();
+    renderSimControls();
+  </script>
+</body>
+</html>

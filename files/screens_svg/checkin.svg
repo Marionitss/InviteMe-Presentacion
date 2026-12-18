@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+        <defs>
+          <linearGradient id="imBrand_checkin" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#2563EB"/>
+          </linearGradient>
+        </defs>
+        <rect width="390" height="844" rx="36" fill="#111827"/>
+        <text x="28" y="34" font-size="13" font-weight="700" fill="#F8FAFC">9:41</text>
+        <rect x="145" y="18" width="100" height="24" rx="12" fill="#000000"/>
+        <text x="362" y="34" text-anchor="end" font-size="12" font-weight="600" fill="#F8FAFC">100%</text>
+        
+          <rect x="95" y="76" width="200" height="28" rx="14" fill="#1F2937"/>
+          <text x="195" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#C7F36B">● Estás dentro de la geocerca</text>
+          <circle cx="195" cy="220" r="72" fill="none" stroke="#8B5CF6" stroke-opacity="0.4"/>
+          <circle cx="195" cy="220" r="34" fill="#1F2937" stroke="#8B5CF6" stroke-width="2"/>
+          <text x="195" y="336" text-anchor="middle" font-size="28" font-weight="800" fill="#F8FAFC">¡Ya llegaste!</text>
+          <text x="195" y="364" text-anchor="middle" font-size="13" fill="#94A3B8">Confirma tu llegada para desbloquear todo</text>
+          <rect x="24" y="454" width="342" height="52" rx="14" fill="#C7F36B"/>
+          <text x="195" y="486" text-anchor="middle" font-size="15" font-weight="800" fill="#111827">Confirmar llegada</text>
+          <text x="195" y="534" text-anchor="middle" font-size="13" font-weight="600" fill="#60A5FA">Prefiero usar un código (2509)</text>
+        <rect x="0" y="760" width="390" height="84" fill="#1F2937"/>
+        <text x="195" y="800" text-anchor="middle" font-size="12" fill="#94A3B8">InviteMe · Check-in (#9)</text>
+      </svg>

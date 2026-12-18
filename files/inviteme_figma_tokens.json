@@ -1,0 +1,54 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "brand": {
+    "name": "InviteMe",
+    "tagline": "Tu evento empieza antes de llegar",
+    "symbol": "Boleto con chispa de 4 puntas + muescas laterales"
+  },
+  "color": {
+    "brand": {
+      "primary": { "$value": "#8B5CF6", "$type": "color", "$description": "Violeta eléctrico — marca, íconos activos, degradados" },
+      "primaryStrong": { "$value": "#7C3AED", "$type": "color", "$description": "Violeta intenso — fondo de botón primario con texto blanco (5.7:1 WCAG AA)" },
+      "secondary": { "$value": "#2563EB", "$type": "color", "$description": "Azul intenso — enlaces, mapa, extremo del degradado" },
+      "accentLime": { "$value": "#C7F36B", "$type": "color", "$description": "Verde lima — logros, check-in confirmado, CTA en vivo sobre oscuro (13.9:1)" },
+      "emphasisCoral": { "$value": "#FF8A65", "$type": "color", "$description": "Coral — premios misteriosos, cuenta regresiva final, notificaciones" }
+    },
+    "dark": {
+      "background": { "$value": "#111827", "$type": "color", "$description": "Negro azulado — fondo modo oscuro predeterminado" },
+      "surface": { "$value": "#1F2937", "$type": "color", "$description": "Grafito — tarjetas y hojas inferiores" },
+      "textPrimary": { "$value": "#F8FAFC", "$type": "color", "$description": "Blanco nube" },
+      "textSecondary": { "$value": "#94A3B8", "$type": "color", "$description": "Niebla" },
+      "link": { "$value": "#60A5FA", "$type": "color" },
+      "success": { "$value": "#22C55E", "$type": "color" },
+      "warning": { "$value": "#F59E0B", "$type": "color" },
+      "error": { "$value": "#EF4444", "$type": "color" }
+    },
+    "light": {
+      "background": { "$value": "#F8FAFC", "$type": "color", "$description": "Blanco nube — fondo modo claro" },
+      "surface": { "$value": "#FFFFFF", "$type": "color" },
+      "textPrimary": { "$value": "#111827", "$type": "color" },
+      "textSecondary": { "$value": "#64748B", "$type": "color", "$description": "Pizarra" },
+      "border": { "$value": "#E2E8F0", "$type": "color", "$description": "Línea" },
+      "link": { "$value": "#2563EB", "$type": "color" },
+      "success": { "$value": "#16A34A", "$type": "color" },
+      "warning": { "$value": "#D97706", "$type": "color" },
+      "error": { "$value": "#DC2626", "$type": "color" }
+    }
+  },
+  "typography": {
+    "display": { "fontFamily": "Plus Jakarta Sans", "fontWeight": 800, "fontSize": "32px" },
+    "title": { "fontFamily": "Plus Jakarta Sans", "fontWeight": 700, "fontSize": "24px" },
+    "subtitle": { "fontFamily": "Plus Jakarta Sans", "fontWeight": 600, "fontSize": "18px" },
+    "body": { "fontFamily": "Inter", "fontWeight": 400, "fontSize": "16px" },
+    "label": { "fontFamily": "Inter", "fontWeight": 600, "fontSize": "14px" },
+    "caption": { "fontFamily": "Inter", "fontWeight": 500, "fontSize": "12px" }
+  },
+  "radius": {
+    "buttonInput": { "$value": "12px", "$type": "dimension" },
+    "card": { "$value": "20px", "$type": "dimension" },
+    "bottomSheet": { "$value": "28px", "$type": "dimension" }
+  },
+  "spacing": {
+    "xs": "4px", "sm": "8px", "md": "12px", "lg": "16px", "xl": "24px", "2xl": "32px"
+  }
+}

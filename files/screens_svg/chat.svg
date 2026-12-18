@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+        <defs>
+          <linearGradient id="imBrand_chat" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#2563EB"/>
+          </linearGradient>
+        </defs>
+        <rect width="390" height="844" rx="36" fill="#111827"/>
+        <text x="28" y="34" font-size="13" font-weight="700" fill="#F8FAFC">9:41</text>
+        <rect x="145" y="18" width="100" height="24" rx="12" fill="#000000"/>
+        <text x="362" y="34" text-anchor="end" font-size="12" font-weight="600" fill="#F8FAFC">100%</text>
+        
+          <text x="24" y="96" font-size="22" font-weight="800" fill="#F8FAFC">Chat y Playlist</text>
+          <rect x="24" y="122" width="342" height="78" rx="18" fill="#1F2937" stroke="#8B5CF6"/>
+          <text x="42" y="152" font-size="12" font-weight="700" fill="#8B5CF6">Valeria (Host) · Fijado</text>
+          <text x="42" y="176" font-size="13" fill="#F8FAFC">Portón negro, 2do piso · Wi-Fi: Valeria25</text>
+          <rect x="24" y="218" width="276" height="68" rx="18" fill="#1F2937"/>
+          <text x="42" y="256" font-size="13" fill="#F8FAFC">¡Ya empezó el quiz en vivo!</text>
+          <rect x="90" y="302" width="276" height="68" rx="18" fill="#7C3AED"/>
+          <text x="110" y="340" font-size="13" fill="#FFFFFF">Voy subiendo para la foto 📸</text>
+        <rect x="0" y="760" width="390" height="84" fill="#1F2937"/>
+        <text x="195" y="800" text-anchor="middle" font-size="12" fill="#94A3B8">InviteMe · Chat & Playlist (#16)</text>
+      </svg>

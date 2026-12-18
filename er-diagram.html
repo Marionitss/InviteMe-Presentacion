@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InviteMe — Diagrama Entidad-Relación (ER) Completo</title>
+  <link rel="icon" href="data:," />
+  <script src="assets/tw.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .dot-canvas {
+      background-image: radial-gradient(color-mix(in srgb, var(--muted-foreground, #94A3B8) 25%, transparent) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .er-node { cursor: grab; transition: opacity 0.2s ease, filter 0.2s ease; }
+    .er-node:active { cursor: grabbing; }
+    .er-edge { transition: opacity 0.2s ease, stroke-width 0.2s ease; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted-foreground, #94A3B8) 35%, transparent); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 h-screen flex flex-col overflow-hidden">
+
+  <!-- TOP HEADER BAR -->
+  <header class="shrink-0 border-b border-[var(--border)] bg-[var(--card)] px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 z-20">
+    <div class="flex items-center gap-3 min-w-0">
+      <!-- InviteMe Mini Ticket Logo -->
+      <div class="w-9 h-9 rounded-xl bg-[#111827] border border-white/10 flex items-center justify-center shrink-0 shadow-sm">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+          <defs>
+            <linearGradient id="imGrad" x1="2" y1="6" x2="26" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8B5CF6"/>
+              <stop offset="100%" stop-color="#2563EB"/>
+            </linearGradient>
+          </defs>
+          <path d="M5 7C5 5.9 5.9 5 7 5H21C22.1 5 23 5.9 23 7V11.2C21.6 11.6 20.6 12.7 20.6 14C20.6 15.3 21.6 16.4 23 16.8V21C23 22.1 22.1 23 21 23H7C5.9 23 5 22.1 5 21V16.8C6.4 16.4 7.4 15.3 7.4 14C7.4 12.7 6.4 11.6 5 11.2V7Z" fill="url(#imGrad)"/>
+          <path d="M14 8.5L15.1 11.4L18 12.5L15.1 13.6L14 16.5L12.9 13.6L10 12.5L12.9 11.4L14 8.5Z" fill="#C7F36B"/>
+          <rect x="12.7" y="17.8" width="2.6" height="2.6" rx="0.8" fill="#F8FAFC"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">InviteMe · Diagrama Entidad-Relación (ER)</h1>
+          <span class="text-xs px-2 py-0.5 rounded-full font-semibold bg-[#7C3AED]/15 text-[#8B5CF6] border border-[#8B5CF6]/30">PostgreSQL 16 + PostGIS + Redis</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] truncate">20 tablas normalizadas (12 base §10 + 8 soporte) · Notación Crow's Foot · Reglas RNF-02</p>
+      </div>
+    </div>
+
+    <!-- Mode & Export Actions -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <div class="inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
+        <button id="modeFull" onclick="setViewMode('full')" class="px-2.5 py-1 rounded-lg font-medium transition">Completo (20)</button>
+        <button id="modeBase" onclick="setViewMode('base')" class="px-2.5 py-1 rounded-lg font-medium transition">Base §10 (14)</button>
+        <button id="modeHld" onclick="setViewMode('hld')" class="px-2.5 py-1 rounded-lg font-medium transition">HLD (5 bloques)</button>
+      </div>
+
+      <button onclick="downloadSQL()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#7C3AED] text-white hover:opacity-90 transition flex items-center gap-1.5">
+        <span>⬇</span><span>SQL</span>
+      </button>
+      <button onclick="downloadDBML()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)] transition">
+        ⬇ DBML
+      </button>
+      <button onclick="downloadSVG()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)] transition">
+        ⬇ SVG
+      </button>
+      <button onclick="toggleLegend()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)] transition">
+        ? Notación
+      </button>
+    </div>
+  </header>
+
+  <!-- FILTER & SEARCH BAR -->
+  <div class="shrink-0 border-b border-[var(--border)] bg-[var(--card)] px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+    <div id="domainFilters" class="flex items-center gap-1.5 flex-wrap text-xs"></div>
+    <div class="flex items-center gap-2 shrink-0">
+      <input id="searchTable" type="text" placeholder="Buscar tabla o campo..." class="text-xs px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[#8B5CF6] w-40 sm:w-44" />
+      <div class="flex items-center gap-1 border border-[var(--border)] rounded-xl bg-[var(--background)] px-1.5 py-1 text-xs">
+        <button onclick="zoomBy(-0.12)" class="px-1.5 hover:text-[#8B5CF6] font-bold" title="Alejar">−</button>
+        <span id="zoomPct" class="mono w-10 text-center">68%</span>
+        <button onclick="zoomBy(0.12)" class="px-1.5 hover:text-[#8B5CF6] font-bold" title="Acercar">+</button>
+        <button onclick="fitView()" class="px-1.5 border-l border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Ajustar vista">Ajustar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE: CANVAS + INSPECTOR -->
+  <div class="flex-1 min-h-0 flex relative overflow-hidden">
+
+    <!-- CANVAS AREA -->
+    <div id="canvasViewport" class="flex-1 relative overflow-hidden dot-canvas select-none">
+      <!-- Architectural Companion Pill -->
+      <div id="canvasHintPill" class="absolute top-3 left-3 z-10 flex flex-wrap gap-2 pointer-events-none">
+        <div class="pointer-events-auto px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur text-xs shadow-sm flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#C7F36B]"></span>
+          <span class="font-medium">Arrastra tarjetas · Haz clic en cualquier tabla o relación para inspeccionar</span>
+        </div>
+      </div>
+
+      <!-- HLD 5-Block Overlay View (visible only in HLD mode) -->
+      <div id="hldView" class="hidden absolute inset-0 overflow-y-auto p-4 sm:p-8 custom-scroll">
+        <div class="max-w-5xl mx-auto space-y-6">
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
+            <h2 class="text-base font-bold mb-1">Arquitectura de Datos HLD → Modelo Físico Relacional</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">El HLD define 5 macro-entidades de negocio que se expanden a 12+ tablas en PostgreSQL + PostGIS, apoyadas por Redis Sorted Sets para el ranking en tiempo real y Object Storage (S3/Firebase) con URLs firmadas sin EXIF.</p>
+          </div>
+          <div id="hldGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
+            <h3 class="text-sm font-bold mb-3">Capa de Caché, Tiempo Real y Almacenamiento (§9.1 · §9.5 · §11.3)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+                <div class="font-bold text-[#FF8A65] mb-1">Redis Sorted Sets</div>
+                <div class="mono text-[var(--muted-foreground)] mb-1">ZADD event:{id}:rank score user_id</div>
+                <p class="text-[var(--muted-foreground)]">Ranking vivo (&lt;1s RNF-01). Al cerrar el evento se consolida en <span class="mono">event_guests.puntos</span>.</p>
+              </div>
+              <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+                <div class="font-bold text-[#8B5CF6] mb-1">Socket.IO Salas</div>
+                <div class="mono text-[var(--muted-foreground)] mb-1">room: event:{id}</div>
+                <p class="text-[var(--muted-foreground)]">Emite <span class="mono">event:settings_updated</span>, chat, retos y aprobaciones al instante.</p>
+              </div>
+              <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+                <div class="font-bold text-[#2563EB] mb-1">S3 / Firebase Storage + CDN</div>
+                <div class="mono text-[var(--muted-foreground)] mb-1">URLs firmadas (TTL 1h)</div>
+                <p class="text-[var(--muted-foreground)]">Elimina EXIF/GPS al subir (§11.3). Compresión máx 1.5 MB. Hash SHA-256 anti-duplicado.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SVG ER DIAGRAM -->
+      <svg id="erSvg" class="w-full h-full touch-none">
+        <defs>
+          <!-- Crow's Foot Markers (start & end) -->
+          <!-- One (||) -->
+          <marker id="cf-one-end" viewBox="0 0 16 16" refX="14" refY="8" markerWidth="14" markerHeight="14" orient="auto">
+            <line x1="8" y1="3" x2="8" y2="13" stroke="currentColor" stroke-width="1.8"/>
+            <line x1="12" y1="3" x2="12" y2="13" stroke="currentColor" stroke-width="1.8"/>
+          </marker>
+          <marker id="cf-one-start" viewBox="0 0 16 16" refX="2" refY="8" markerWidth="14" markerHeight="14" orient="auto">
+            <line x1="4" y1="3" x2="4" y2="13" stroke="currentColor" stroke-width="1.8"/>
+            <line x1="8" y1="3" x2="8" y2="13" stroke="currentColor" stroke-width="1.8"/>
+          </marker>
+          <!-- Zero or One (|o) -->
+          <marker id="cf-zero-one-end" viewBox="0 0 20 16" refX="18" refY="8" markerWidth="16" markerHeight="14" orient="auto">
+            <circle cx="6" cy="8" r="3" fill="var(--background, #111827)" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="14" y1="3" x2="14" y2="13" stroke="currentColor" stroke-width="1.8"/>
+          </marker>
+          <!-- Zero or Many (o<) -->
+          <marker id="cf-zero-many-end" viewBox="0 0 22 16" refX="20" refY="8" markerWidth="18" markerHeight="14" orient="auto">
+            <circle cx="5" cy="8" r="3" fill="var(--background, #111827)" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M20 3 L11 8 L20 13 M11 8 L20 8" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          </marker>
+          <!-- One or Many (|<) -->
+          <marker id="cf-one-many-end" viewBox="0 0 20 16" refX="18" refY="8" markerWidth="16" markerHeight="14" orient="auto">
+            <line x1="5" y1="3" x2="5" y2="13" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M18 3 L9 8 L18 13 M9 8 L18 8" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          </marker>
+          <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+            <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.22"/>
+          </filter>
+        </defs>
+        <g id="worldGroup">
+          <g id="edgesLayer"></g>
+          <g id="nodesLayer"></g>
+        </g>
+      </svg>
+
+      <!-- Bottom Quick Stats Pill -->
+      <div id="canvasStatsPill" class="absolute bottom-3 left-3 z-10 hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur text-xs text-[var(--muted-foreground)]">
+        <span><strong class="text-[var(--foreground)]" id="statTables">20</strong> tablas</span>
+        <span>·</span>
+        <span><strong class="text-[var(--foreground)]" id="statEdges">27</strong> relaciones FK</span>
+        <span>·</span>
+        <span><strong class="text-[#8B5CF6]">15</strong> ENUMs</span>
+        <span>·</span>
+        <span><strong class="text-[#2563EB]">3</strong> índices espaciales PostGIS</span>
+      </div>
+    </div>
+
+    <!-- INSPECTOR SIDEBAR -->
+    <aside id="inspector" class="w-80 sm:w-96 shrink-0 border-l border-[var(--border)] bg-[var(--card)] flex flex-col overflow-hidden transition-all z-20 max-sm:absolute max-sm:right-0 max-sm:top-0 max-sm:bottom-0 max-sm:shadow-2xl max-sm:hidden">
+      <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <span id="inspDomain" class="text-xs font-semibold uppercase tracking-wider text-[#8B5CF6]">Tabla seleccionada</span>
+          <h2 id="inspTitle" class="text-base font-bold mono truncate">event_guests</h2>
+        </div>
+        <button onclick="closeInspector()" class="sm:hidden px-2 py-1 rounded-lg border border-[var(--border)] text-xs">Cerrar</button>
+      </div>
+      <div id="inspBody" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs custom-scroll"></div>
+    </aside>
+  </div>
+
+  <!-- LEGEND MODAL -->
+  <div id="legendModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Notación Crow's Foot y Símbolos ER</h3>
+        <button onclick="toggleLegend()" class="px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs">Cerrar</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2">
+          <div class="font-bold">Cardinalidades (Crow's Foot)</div>
+          <div class="flex items-center justify-between"><span class="mono font-bold">|| ——— ||</span><span>Exactamente 1 a 1 (ej. <span class="mono">events → event_settings</span>)</span></div>
+          <div class="flex items-center justify-between"><span class="mono font-bold">|| ——— |o</span><span>1 a 0 o 1 (ej. <span class="mono">location_shares</span>)</span></div>
+          <div class="flex items-center justify-between"><span class="mono font-bold">|| ——— o&lt;</span><span>1 a 0 o muchos (ej. <span class="mono">events → photos</span>)</span></div>
+          <div class="flex items-center justify-between"><span class="mono font-bold">|| ——— |&lt;</span><span>1 a 1 o muchos (obligatorio)</span></div>
+        </div>
+        <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2">
+          <div class="font-bold">Claves y Restricciones</div>
+          <div><span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 mono font-bold">PK</span> Llave Primaria (UUID o compuesta)</div>
+          <div><span class="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-400 mono font-bold">FK</span> Llave Foránea (integridad referencial)</div>
+          <div><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 mono font-bold">UQ</span> Índice Único (ej. <span class="mono">event_id + hash</span>)</div>
+          <div><span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 mono font-bold">GIST</span> Índice espacial PostGIS (<span class="mono">GEOGRAPHY</span>)</div>
+        </div>
+      </div>
+      <div class="p-3 rounded-xl border border-[#8B5CF6]/30 bg-[#8B5CF6]/10 text-xs">
+        <strong>Regla crítica del servidor (RNF-02):</strong> La tabla central <span class="mono font-bold">event_guests</span> controla el acceso en vivo mediante <span class="mono">checkin_en</span>. Triggers en PostgreSQL rechazan cualquier <span class="mono">INSERT</span> en <span class="mono">photos</span> o <span class="mono">challenge_entries</span> si <span class="mono">checkin_en IS NULL</span>, y eliminan <span class="mono">location_shares</span> al registrar llegada.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // SCHEMA METADATA (20 TABLES, EXACT ALIGNMENT WITH HLD & DOCUMENTO BASE)
+    // =========================================================================
+    const DOMAINS = {
+      identidad: { label: 'Identidad & Avisos', color: '#8B5CF6', badge: 'Identidad' },
+      evento:    { label: 'Evento & Diseño',    color: '#2563EB', badge: 'Núcleo Evento' },
+      asistencia:{ label: 'Check-in & GPS',     color: '#10B981', badge: 'Tabla Central / GPS' },
+      contenido: { label: 'Álbum, Chat & Mod',  color: '#06B6D4', badge: 'Contenido' },
+      musica:    { label: 'Playlist',           color: '#EC4899', badge: 'Música' },
+      gamif:     { label: 'Gamificación & Cierre', color: '#FF8A65', badge: 'Gamificación' }
+    };
+
+    const TABLES = [
+      {
+        id: 'users', domain: 'identidad', isBaseDoc: true, x: 40, y: 80, w: 310,
+        subtitle: 'Cuentas (Google, Apple, Teléfono OTP)',
+        rules: ['RF-10: Auth vía Firebase Auth (Google, Apple o teléfono OTP).', '§11.4: Descarga de datos, eliminación de cuenta y edad mín. 16 años (Ley 172-13).'],
+        indexes: ['UNIQUE(firebase_uid)', 'UNIQUE(usuario)', 'UNIQUE(email)', 'UNIQUE(telefono)'],
+        cols: [
+          { name: 'id', type: 'UUID', pk: true, nn: true },
+          { name: 'firebase_uid', type: 'VARCHAR(128)', uq: true, nn: true },
+          { name: 'auth_provider', type: 'auth_provider_enum', nn: true },
+          { name: 'nombre', type: 'VARCHAR(100)', nn: true },
+          { name: 'usuario', type: 'VARCHAR(40)', uq: true, nn: true },
+          { name: 'foto_url', type: 'TEXT' },
+          { name: 'telefono', type: 'VARCHAR(25)', uq: true },
+          { name: 'email', type: 'VARCHAR(150)', uq: true },
+          { name: 'fecha_nacimiento', type: 'DATE' },
+          { name: 'fcm_token', type: 'TEXT' },
+          { name: 'activo', type: 'BOOLEAN', nn: true },
+          { name: 'creado_en', type: 'TIMESTAMPTZ', nn: true }
+        ]
+      },
+      {
+        id: 'notifications', domain: 'identidad', isBaseDoc: false, x: 40, y: 500, w: 310,
+        subtitle: 'Alertas push e in-app (RF-17)',
+        rules: ['Recordatorios automáticos: 7 días, 1 día y 2 horas antes.', 'Avisos de invitación, inicio de reto, desbloqueo y revelación de premio.'],
+        indexes: ['INDEX(user_id, leida, enviado_en DESC)'],
+        cols: [
+          { name: 'id', type: 'UUID', pk: true, nn: true },
+          { name: 'user_id', type: 'UUID', fk: 'users.id', nn: true },
+          { name: 'event_id', type: 'UUID', fk: 'events.id' },
+          { name: 'tipo', type: 'VARCHAR(40)', nn: true },
+          { name: 'titulo', type: 'VARCHAR(120)', nn: true },
+          { name: 'cuerpo', type: 'TEXT', nn: true },
+          { name: 'leida', type: 'BOOLEAN', nn: true },
+          { name: 'enviado_en', type: 'TIMESTAMPTZ', nn: true }
+        ]
+      },
+      {
+        id: 'events', domain: 'evento', isBaseDoc: true, x: 430, y: 60, w: 330,
+        subtitle: 'Ciclo: borrador → publicado → en_vivo → cerrado',
+        rules: ['§3: El paso a en_vivo lo marca inicio o el Host; cerrado congela retos, ranking y álbum.', '§9.1: ubicacion usa PostGIS GEOGRAPHY(Point, 4326) y geocerca por defecto de 100 m.'],
+        indexes: ['GIST(ubicacion)', 'INDEX(host_id, estado)', 'UNIQUE(codigo_invitacion)'],
+        cols: [
+          { name: 'id', type: 'UUID', pk: true, nn: true },
+          { name: 'host_id', type: 'UUID', fk: 'users.id', nn: true },
+          { name: 'titulo', type: 'VARCHAR(120)', nn: true },
+          { name: 'tipo', type: 'VARCHAR(50)', nn: true },
+          { name: 'descripcion', type: 'TEXT' },
+          { name: 'codigo_vestimenta', type: 'VARCHAR(80)' },
+          { name: 'inicio', type: 'TIMESTAMPTZ', nn: true },
+          { name: 'fin', type: 'TIMESTAMPTZ', nn: true },
+          { name: 'direccion', type: 'VARCHAR(255)', nn: true },
+          { name: 'referencia_lugar', type: 'VARCHAR(150)' },
+          { name: 'ubicacion', type: 'GEOGRAPHY(Point)', nn: true },
+          { name: 'radio_geocerca_m', type: 'INTEGER', nn: true },
+          { name: 'codigo_invitacion', type: 'VARCHAR(16)', uq: true, nn: true },
+          { name: 'codigo_checkin', type: 'CHAR(4)', nn: true },
+          { name: 'retencion_album_dias', type: 'SMALLINT' },
+          { name: 'estado', type: 'event_status_enum', nn: true }
+        ]
+      },
+      {
+        id: 'event_settings', domain: 'evento', isBaseDoc: true, x: 430, y: 540, w: 330,
+        subtitle: 'Interruptores modulares en vivo (1:1)',
+        rules: ['RF-02 & §9.4: Al cambiar, el servidor emite event:settings_updated vía Socket.IO en <1 s.', 'Controla tipo de álbum (general / privado_host / moderado) y método de check-in.'],
+        indexes: ['PK & FK(event_id)'],
+        cols: [
+          { name: 'event_id', type: 'UUID', pk: true, fk: 'events.id', nn: true },
+          { name: 'chat_on', type: 'BOOLEAN', nn: true },
+          { name: 'chat_silenciado', type: 'BOOLEAN', nn: true },
+          { name: 'album_tipo', type: 'album_type_enum', nn: true },
+          { name: 'juegos_on', type: 'BOOLEAN', nn: true },
+          { name: 'ubicacion_on', type: 'BOOLEAN', nn: true },
+          { name: 'premios_on', type: 'BOOLEAN', nn: true },
+          { name: 'playlist_on', type: 'BOOLEAN', nn: true },
+          { name: 'lista_visible', type: 'BOOLEAN', nn: true },
+          { name: 'checkin_modo', type: 'checkin_mode_enum', nn: true },
+          { name: 'permitir_acompanantes', type: 'BOOLEAN', nn: true },
+          { name: 'invitados_pueden_invitar', type: 'BOOLEAN', nn: true }
+        ]
+      },
+      {
+        id: 'invitation_designs', domain: 'evento', isBaseDoc: true, x: 840, y: 60, w: 310,
+        subtitle: 'Personalización visual y música (1:1)',
+        rules: ['RF-01: Plantilla, fondo animado o foto, paleta JSON, tipografía, stickers y música.'],
+        indexes: ['PK & FK(event_id)'],
+        cols: [
+          { name: 'event_id', type: 'UUID', pk: true, fk: 'events.id', nn: true },
+          { name: 'plantilla', type: 'VARCHAR(50)', nn: true },
+          { name: 'fondo_tipo', type: 'VARCHAR(20)', nn: true },
+          { name: 'fondo_url', type: 'TEXT' },
+          { name: 'colores', type: 'JSONB', nn: true },
+          { name: 'fuente', type: 'VARCHAR(60)', nn: true },
+          { name: 'stickers_json', type: 'JSONB', nn: true },
+          { name: 'musica_url', type: 'TEXT' },
+          { name: 'musica_titulo', type: 'VARCHAR(120)' }
+        ]
+      },
+      {
+        id: 'event_pois', domain: 'evento', isBaseDoc: false, x: 840, y: 370, w: 310,
+        subtitle: 'Puntos de interés en el mapa (§3.2 #3)',
+        rules: ['Marcadores del Host: parqueo, entrada, zona de fotos u otros puntos clave.'],
+        indexes: ['INDEX(event_id)', 'GIST(ubicacion)'],
+        cols: [
+          { name: 'id', type: 'UUID', pk: true, nn: true },
+          { name: 'event_id', type: 'UUID', fk: 'events.id', nn: true },
+          { name: 'tipo', type: 'poi_type_enum', nn: true },
+          { name: 'etiqueta', type: 'VARCHAR(80)', nn: true },
+          { name: 'descripcion', type: 'VARCHAR(180)' },
+          { name: 'ubicacion', type: 'GEOGRAPHY(Point)', nn: true }
+        ]
+      },
+      {
+        id: 'event_guests', domain: 'asistencia', isBaseDoc: true, isHero: true, x: 430, y: 950, w: 340,
+        subtitle: 'TABLA CENTRAL · Une users ↔ events',
+        rules: ['§10: Guarda rol (host/co_host/invitado), RSVP, check-in y puntos.', 'RNF-02: checkin_en IS NOT NULL desbloquea Modo Fiesta en el servidor.', '§5.4: ultimo_punto_en resuelve empates en el ranking por orden de llegada.'],
+        indexes: ['PK(event_id, user_id)', 'INDEX(event_id, descalificado, puntos DESC, ultimo_punto_en ASC)'],
+        cols: [
+          { name: 'event_id', type: 'UUID', pk: true, fk: 'events.id', nn: true },
+          { name: 'user_id', type: 'UUID', pk: true, fk: 'users.id', nn: true },
+          { name: 'rol', type: 'guest_role_enum', nn: true },
+          { name: 'respuesta', type: 'rsvp_status_enum', nn: true },
+          { name: 'acompanantes', type: 'SMALLINT', nn: true },
+          { name: 'estado_camino', type: 'VARCHAR(80)' },
+          { name: 'checkin_en', type: 'TIMESTAMPTZ' },
+          { name: 'checkin_tipo', type: 'checkin_type_enum' },
+          { name: 'checkin_aprobado_por', type: 'UUID', fk: 'users.id' },
+          { name: 'puntos', type: 'INTEGER', nn: true },
+          { name: 'ultimo_punto_en', type: 'TIMESTAMPTZ' },
+          { name: 'descalificado', type: 'BOOLEAN', nn: true },
+          { name: 'motivo_descalificacion', type: 'VARCHAR(200)' }
+        ]
+      },
+      {
+        id: 'location_shares', domain: 'asistencia', isBaseDoc: true, x: 40, y: 950, w: 310,
+        subtitle: 'Ubicación efímera en camino (0..1)',
+        rules: ['§11.2: Sin historial de recorridos; solo última posición en ventana del evento.', 'Trigger: Se borra automáticamente cuando event_guests.checkin_en se llena o al cerrar.'],
+        indexes: ['PK(event_id, user_id)', 'GIST(posicion)'],
+        cols: [
+          { name: 'event_id', type: 'UUID', pk: true, fk: 'event_guests.event_id', nn: true },
+          { name: 'user_id', type: 'UUID', pk: true, fk: 'event_guests.user_id', nn: true },
+          { name: 'posicion', type: 'GEOGRAPHY(Point)', nn: true },
+          { name: 'eta_minutos', type: 'SMALLINT' },
+          { name: 'actualizado_en', type: 'TIMESTAMPTZ', nn: true },
+          { name: 'expira_en', type: 'TIMESTAMPTZ', nn: true }
+        ]
+      },
+      {
+        id: 'event_feedback', domain: 'gamif', isBaseDoc: false, x: 40, y: 1260, w: 310,
+        subtitle: 'Encuesta post-evento 1–5 (§3.3)',
+        rules: ['Encuesta de 1 pregunta para Host e invitados al cerrar el evento (1 a 5 estrellas).'],
+        indexes: ['PK(event_id, user_id)', 'CHECK(calificacion BETWEEN 1 AND 5)'],
+        cols: [
+          { name: 'event_id', type: 'UUID', pk: true, fk: 'event_guests.event_id', nn: true },
+          { name: 'user_id', type: 'UUID', pk: true, fk: 'event_guests.user_id', nn: true },
+          { name: 'calificacion', type: 'SMALLINT', nn: true },
+          { name: 'creado_en', type: 'TIMESTAMPTZ', nn: true }
+        ]
+      },
+      {
+        id: 'photos', domain: 'contenido', isBaseDoc: true, x: 840, y: 660, w: 320,
+        subtitle: 'Cámara del evento y álbum compartido',
+        rules: ['Trigger RNF-02: Solo inserta si autor hizo check-in.', '§5.4: UNIQUE(event_id, hash) detecta fotos duplicadas.', '§11.3: Metadatos EXIF eliminados; URLs firmadas con expiración.'],
+        indexes: ['UNIQUE(event_id, hash)', 'INDEX(event_id, estado, tomada_en DESC)'],
+        cols: [
+          { name: 'id', type: 'UUID', pk: true, nn: true },
+          { name: 'event_id', type: 'UUID', fk: 'event_guests.event_id', nn: true },
+          { name: 'autor_id', type: 'UUID', fk: 'event_guests.user_id', nn: true },
+          { name: 'url', type: 'TEXT', nn: true },
+          { name: 'album', type: 'album_type_enum', nn: true },
+          { name: 'estado', type: 'photo_status_enum', nn: true },
+          { name: 'hash', type: 'CHAR(64)', uq: true, nn: true },
+          { name: 'marco_aplicado', type: 'VARCHAR(50)' },
+          { name: 'tomada_en', type: 'TIMESTAMPTZ', nn: true },
+          { name: 'moderado_por', type: 'UUID', fk: 'users.id' }
+        ]
+      },
+      {
+        id: 'messages', domain: 'contenido', isBaseDoc: true, x: 840, y: 1050, w: 320,
+        subtitle: 'Chat grupal en tiempo real (RF-13)',
+        rules: ['Texto, emojis, imágenes y encuestas rápidas.', 'El Host puede fijar mensajes, silenciar o cerrar el chat desde event_settings.'],
+        indexes: ['INDEX(event_id, enviado_en DESC)'],
+        cols: [
+          { name: 'id', type: 'UUID', pk: true, nn: true },
+          { name: 'event_id', type: 'UUID', fk: 'event_guests.event_id', nn: true },
+          { name: 'autor_id', type: 'UUID', fk: 'event_guests.user_id', nn: true },
+          { name: 'texto', type: 'TEXT' },
+          { name: 'imagen_url', type: 'TEXT' },
+          { name: 'encuesta_json', type: 'JSONB' },
+          { name: 'fijado', type: 'BOOLEAN', nn: true },
+          { name: 'oculto', type: 'BOOLEAN', nn: true },
+          { name: 'enviado_en', type: 'TIMESTAMPTZ', nn: true }
+        ]
+      },
+      {
+        id: 'content_reports', domain: 'contenido', isBaseDoc: false, x: 1260, y: 890, w: 310,
+        subtitle: 'Reportes de contenido inapropiado (§11.3)',
+        rules: ['RF-15: Cualquier asistente reporta foto o mensaje (XOR); el Host oculta y queda registro.'],
+        indexes: ['CHECK((photo_id IS NOT NULL) <> (message_id IS NOT NULL))'],
+        cols: [
+          { name: 'id', type: 'UUID', pk: true, nn: true },
+          { name: 'event_id', type: 'UUID', fk: 'events.id', nn: true },
+          { name: 'reportado_por', type: 'UUID', fk: 'users.id', nn: true },
+          { name: 'photo_id', type: 'UUID', fk: 'photos.id' },
+          { name: 'message_id', type: 'UUID', fk: 'messages.id' },
+          { name: 'motivo', type: 'VARCHAR(200)', nn: true },
+          { name: 'ocultado', type: 'BOOLEAN', nn: true },
+          { name: 'resuelto_por', type: 'UUID', fk: 'users.id' }
+        ]
+      },
+      {
+        id: 'songs', domain: 'musica', isBaseDoc: true, x: 840, y: 1410, w: 320,
+        subtitle: 'Playlist colaborativa (RF-14)',
+        rules: ['Propuestas desde Spotify o YouTube Music; exportación directa por el Host.'],
+        indexes: ['UNIQUE(event_id, proveedor, proveedor_id)'],
+        cols: [
+          { name: 'id', type: 'UUID', pk: true, nn: true },
+          { name: 'event_id', type: 'UUID', fk: 'events.id', nn: true },
+          { name: 'propuesto_por', type: 'UUID', fk: 'event_guests.user_id', nn: true },
+          { name: 'titulo', type: 'VARCHAR(140)', nn: true },
+          { name: 'artista', type: 'VARCHAR(120)', nn: true },
+          { name: 'proveedor', type: 'music_provider_enum', nn: true },
+          { name: 'proveedor_id', type: 'VARCHAR(100)', nn: true },
+          { name: 'votos_count', type: 'INTEGER', nn: true }
+        ]
+      },
+      {
+        id: 'song_votes', domain: 'musica', isBaseDoc: false, x: 1260, y: 1430, w: 290,
+        subtitle: 'Un voto por asistente y canción',
+        rules: ['Evita votos duplicados en la playlist colaborativa (PK compuesta).'],
+        indexes: ['PK(song_id, user_id)'],
+        cols: [
+          { name: 'song_id', type: 'UUID', pk: true, fk: 'songs.id', nn: true },
+          { name: 'user_id', type: 'UUID', pk: true, fk: 'users.id', nn: true },
+          { name: 'votado_en', type: 'TIMESTAMPTZ', nn: true }
+        ]
+      },
+      {
+        id: 'challenges', domain: 'gamif', isBaseDoc: true, x: 1260, y: 60, w: 310,
+        subtitle: 'Quizzes, votaciones, misiones, bingo (§5.1)',
+        rules: ['6 dinámicas: quiz, votacion, mision_relampago, reto_foto, busqueda_objetos, bingo.'],
+        indexes: ['INDEX(event_id, estado)'],
+        cols: [
+          { name: 'id', type: 'UUID', pk: true, nn: true },
+          { name: 'event_id', type: 'UUID', fk: 'events.id', nn: true },
+          { name: 'tipo', type: 'challenge_type_enum', nn: true },
+          { name: 'titulo', type: 'VARCHAR(140)', nn: true },
+          { name: 'puntos', type: 'INTEGER', nn: true },
+          { name: 'bonus_rapidez_max', type: 'INTEGER', nn: true },
+          { name: 'inicio', type: 'TIMESTAMPTZ' },
+          { name: 'fin', type: 'TIMESTAMPTZ' },
+          { name: 'limite_ganadores', type: 'INTEGER' },
+          { name: 'estado', type: 'challenge_status_enum', nn: true }
+        ]
+      },
+      {
+        id: 'challenge_items', domain: 'gamif', isBaseDoc: false, x: 1660, y: 60, w: 310,
+        subtitle: 'Preguntas, categorías u objetos ocultos',
+        rules: ['Descompone un reto en múltiples preguntas de quiz (10–20 s), ítems QR o casillas de bingo.'],
+        indexes: ['INDEX(challenge_id, orden)'],
+        cols: [
+          { name: 'id', type: 'UUID', pk: true, nn: true },
+          { name: 'challenge_id', type: 'UUID', fk: 'challenges.id', nn: true },
+          { name: 'orden', type: 'SMALLINT', nn: true },
+          { name: 'enunciado', type: 'TEXT', nn: true },
+          { name: 'opciones_json', type: 'JSONB' },
+          { name: 'respuesta_correcta', type: 'VARCHAR(120)' },
+          { name: 'qr_secreto_hash', type: 'CHAR(64)' },
+          { name: 'tiempo_limite_seg', type: 'SMALLINT', nn: true }
+        ]
+      },
+      {
+        id: 'challenge_entries', domain: 'gamif', isBaseDoc: true, x: 1660, y: 400, w: 320,
+        subtitle: 'Evidencias, respuestas y puntaje',
+        rules: ['§5.4: Una evidencia por reto/ítem y persona.', 'Trigger RNF-02: Bloqueado si no hizo check-in.', 'Alimenta Redis Sorted Set + event_guests.puntos.'],
+        indexes: ['UNIQUE(challenge_id, item_id, user_id)'],
+        cols: [
+          { name: 'id', type: 'UUID', pk: true, nn: true },
+          { name: 'challenge_id', type: 'UUID', fk: 'challenges.id', nn: true },
+          { name: 'item_id', type: 'UUID', fk: 'challenge_items.id' },
+          { name: 'user_id', type: 'UUID', fk: 'users.id', nn: true },
+          { name: 'foto_id', type: 'UUID', fk: 'photos.id' },
+          { name: 'respuesta', type: 'TEXT' },
+          { name: 'tiempo_ms', type: 'INTEGER' },
+          { name: 'estado', type: 'entry_status_enum', nn: true },
+          { name: 'puntos_otorgados', type: 'INTEGER', nn: true },
+          { name: 'validado_por', type: 'UUID', fk: 'users.id' }
+        ]
+      },
+      {
+        id: 'rewards', domain: 'gamif', isBaseDoc: true, x: 1260, y: 470, w: 310,
+        subtitle: 'Premios en app, físicos y misteriosos (§5.3)',
+        rules: ['Si oculto=true, se muestra como caja coral con candado y se revela al cierre o condición.'],
+        indexes: ['INDEX(event_id)'],
+        cols: [
+          { name: 'id', type: 'UUID', pk: true, nn: true },
+          { name: 'event_id', type: 'UUID', fk: 'events.id', nn: true },
+          { name: 'tipo', type: 'reward_type_enum', nn: true },
+          { name: 'titulo', type: 'VARCHAR(120)', nn: true },
+          { name: 'descripcion', type: 'TEXT', nn: true },
+          { name: 'oculto', type: 'BOOLEAN', nn: true },
+          { name: 'ganador_id', type: 'UUID', fk: 'users.id' },
+          { name: 'revelado_en', type: 'TIMESTAMPTZ' }
+        ]
+      },
+      {
+        id: 'achievements', domain: 'gamif', isBaseDoc: true, x: 1660, y: 1260, w: 310,
+        subtitle: 'Catálogo de insignias (§5.2)',
+        rules: ['7 insignias oficiales: Primero en llegar (Bronce), Paparazzi/Cerebrito (Plata), Relámpago/Alma/Campeón (Oro) y Fiestero frecuente (Perfil).'],
+        indexes: ['UNIQUE(codigo)'],
+        cols: [
+          { name: 'id', type: 'UUID', pk: true, nn: true },
+          { name: 'codigo', type: 'VARCHAR(40)', uq: true, nn: true },
+          { name: 'nombre', type: 'VARCHAR(80)', nn: true },
+          { name: 'descripcion', type: 'VARCHAR(200)', nn: true },
+          { name: 'nivel', type: 'achievement_level_enum', nn: true },
+          { name: 'es_permanente_perfil', type: 'BOOLEAN', nn: true },
+          { name: 'icono', type: 'VARCHAR(60)', nn: true }
+        ]
+      },
+      {
+        id: 'user_achievements', domain: 'gamif', isBaseDoc: true, x: 1660, y: 890, w: 310,
+        subtitle: 'Logros desbloqueados por usuario',
+        rules: ['Los logros de evento quedan en Recuerdos; los de perfil (event_id NULL) se acumulan entre eventos.'],
+        indexes: ['UNIQUE(user_id, achievement_id, event_id)'],
+        cols: [
+          { name: 'id', type: 'UUID', pk: true, nn: true },
+          { name: 'user_id', type: 'UUID', fk: 'users.id', nn: true },
+          { name: 'achievement_id', type: 'UUID', fk: 'achievements.id', nn: true },
+          { name: 'event_id', type: 'UUID', fk: 'events.id' },
+          { name: 'desbloqueado_en', type: 'TIMESTAMPTZ', nn: true }
+        ]
+      }
+    ];
+
+    const EDGES = [
+      { from: 'users', to: 'events', label: '1 : 0..N · crea', card: 'one-to-zero-many', fk: 'host_id → users.id' },
+      { from: 'users', to: 'notifications', label: '1 : 0..N · recibe', card: 'one-to-zero-many', fk: 'user_id → users.id' },
+      { from: 'events', to: 'notifications', label: '1 : 0..N · origina', card: 'one-to-zero-many', fk: 'event_id → events.id' },
+      { from: 'events', to: 'event_settings', label: '1 : 1 · configura', card: 'one-to-one', fk: 'event_id → events.id' },
+      { from: 'events', to: 'invitation_designs', label: '1 : 1 · estiliza', card: 'one-to-one', fk: 'event_id → events.id' },
+      { from: 'events', to: 'event_pois', label: '1 : 0..N · marca POI', card: 'one-to-zero-many', fk: 'event_id → events.id' },
+      { from: 'events', to: 'event_guests', label: '1 : 1..N · convoca', card: 'one-to-one-many', fk: 'event_id → events.id' },
+      { from: 'users', to: 'event_guests', label: '1 : 0..N · participa', card: 'one-to-zero-many', fk: 'user_id → users.id' },
+      { from: 'event_guests', to: 'location_shares', label: '1 : 0..1 · temporal', card: 'one-to-zero-one', dashed: true, fk: '(event_id, user_id)' },
+      { from: 'event_guests', to: 'event_feedback', label: '1 : 0..1 · califica', card: 'one-to-zero-one', fk: '(event_id, user_id)' },
+      { from: 'event_guests', to: 'photos', label: '1 : 0..N · captura', card: 'one-to-zero-many', fk: '(event_id, autor_id)' },
+      { from: 'event_guests', to: 'messages', label: '1 : 0..N · escribe', card: 'one-to-zero-many', fk: '(event_id, autor_id)' },
+      { from: 'photos', to: 'content_reports', label: '0..1 : 0..N · reporta', card: 'one-to-zero-many', fk: 'photo_id → photos.id' },
+      { from: 'messages', to: 'content_reports', label: '0..1 : 0..N · reporta', card: 'one-to-zero-many', fk: 'message_id → messages.id' },
+      { from: 'event_guests', to: 'songs', label: '1 : 0..N · propone', card: 'one-to-zero-many', fk: '(event_id, propuesto_por)' },
+      { from: 'songs', to: 'song_votes', label: '1 : 0..N · recibe votos', card: 'one-to-zero-many', fk: 'song_id → songs.id' },
+      { from: 'users', to: 'song_votes', label: '1 : 0..N · vota', card: 'one-to-zero-many', fk: 'user_id → users.id' },
+      { from: 'events', to: 'challenges', label: '1 : 0..N · lanza', card: 'one-to-zero-many', fk: 'event_id → events.id' },
+      { from: 'challenges', to: 'challenge_items', label: '1 : 1..N · contiene', card: 'one-to-one-many', fk: 'challenge_id → challenges.id' },
+      { from: 'challenges', to: 'challenge_entries', label: '1 : 0..N · registra', card: 'one-to-zero-many', fk: 'challenge_id → challenges.id' },
+      { from: 'challenge_items', to: 'challenge_entries', label: '0..1 : 0..N · responde', card: 'one-to-zero-many', fk: 'item_id → challenge_items.id' },
+      { from: 'photos', to: 'challenge_entries', label: '0..1 : 0..N · evidencia', card: 'one-to-zero-many', fk: 'foto_id → photos.id' },
+      { from: 'users', to: 'challenge_entries', label: '1 : 0..N · envía', card: 'one-to-zero-many', fk: 'user_id → users.id' },
+      { from: 'events', to: 'rewards', label: '1 : 0..N · ofrece', card: 'one-to-zero-many', fk: 'event_id → events.id' },
+      { from: 'users', to: 'rewards', label: '0..1 : 0..N · gana', card: 'one-to-zero-many', fk: 'ganador_id → users.id' },
+      { from: 'achievements', to: 'user_achievements', label: '1 : 0..N · otorga', card: 'one-to-zero-many', fk: 'achievement_id → achievements.id' },
+      { from: 'users', to: 'user_achievements', label: '1 : 0..N · acumula', card: 'one-to-zero-many', fk: 'user_id → users.id' }
+    ];
+
+    const HLD_BLOCKS = [
+      { title: '1. Evento y Ajustes', color: '#2563EB', tables: ['events', 'event_settings', 'invitation_designs', 'event_pois'], desc: 'Diseño de invitación, fecha/lugar PostGIS, radio de geocerca e interruptores en vivo (RF-01, RF-02, RF-03).' },
+      { title: '2. Invitados y Check-in', color: '#10B981', tables: ['users', 'event_guests', 'location_shares', 'notifications'], desc: 'Tabla central M:N. Controla RSVP, acompañantes, llegada por GPS/manual y bloqueo estricto de Modo Fiesta (RF-04, RF-05, RF-06, RNF-02).' },
+      { title: '3. Chat, Álbum y Música', color: '#06B6D4', tables: ['photos', 'messages', 'content_reports', 'songs', 'song_votes'], desc: 'Cámara integrada, álbum general/moderado/privado, huella SHA-256 anti-duplicado, chat en vivo y playlist colaborativa (RF-07, RF-13, RF-14, RF-15).' },
+      { title: '4. Retos y Juegos', color: '#FF8A65', tables: ['challenges', 'challenge_items', 'challenge_entries'], desc: 'Quizzes con temporizador, votaciones, misiones relámpago, retos foto, búsqueda QR y bingo social conectados al ranking en Redis (RF-08, RF-09).' },
+      { title: '5. Logros, Premios y Cierre', color: '#8B5CF6', tables: ['achievements', 'user_achievements', 'rewards', 'event_feedback'], desc: '7 insignias (Bronce/Plata/Oro/Perfil), premios misteriosos con revelación al cierre y encuesta post-evento 1–5 (RF-16, RF-18).' }
+    ];
+
+    // =========================================================================
+    // STATE & INTERACTION
+    // =========================================================================
+    let viewMode = 'full'; // 'full' | 'base' | 'hld'
+    let activeDomain = 'all';
+    let selectedTableId = 'event_guests';
+    let searchTerm = '';
+    let transform = { x: 30, y: 20, scale: 0.68 };
+    let draggingNode = null;
+    let panning = false;
+    let panStart = { x: 0, y: 0 };
+
+    const ROW_H = 22;
+    const HEADER_H = 48;
+    const PAD_B = 10;
+
+    function tableHeight(t) {
+      return HEADER_H + t.cols.length * ROW_H + PAD_B;
+    }
+
+    function isTableVisible(t) {
+      if (viewMode === 'base' && !t.isBaseDoc) return false;
+      if (activeDomain !== 'all' && t.domain !== activeDomain) return false;
+      if (searchTerm) {
+        const q = searchTerm.toLowerCase();
+        const matchName = t.id.toLowerCase().includes(q) || t.subtitle.toLowerCase().includes(q);
+        const matchCol = t.cols.some(c => c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q));
+        return matchName || matchCol;
+      }
+      return true;
+    }
+
+    function getAnchorPair(a, b) {
+      const ah = tableHeight(a), bh = tableHeight(b);
+      const ax = a.x + a.w / 2, ay = a.y + ah / 2;
+      const bx = b.x + b.w / 2, by = b.y + bh / 2;
+      const dx = bx - ax, dy = by - ay;
+      let p1, p2, dir1, dir2;
+      if (Math.abs(dx) > Math.abs(dy) * 0.9) {
+        if (dx >= 0) {
+          p1 = { x: a.x + a.w, y: ay }; dir1 = 1;
+          p2 = { x: b.x, y: by }; dir2 = -1;
+        } else {
+          p1 = { x: a.x, y: ay }; dir1 = -1;
+          p2 = { x: b.x + b.w, y: by }; dir2 = 1;
+        }
+        const curve = Math.max(55, Math.abs(p2.x - p1.x) * 0.45);
+        return {
+          d: `M ${p1.x} ${p1.y} C ${p1.x + curve * dir1} ${p1.y}, ${p2.x + curve * dir2} ${p2.y}, ${p2.x} ${p2.y}`,
+          mx: (p1.x + p2.x) / 2,
+          my: (p1.y + p2.y) / 2
+        };
+      } else {
+        if (dy >= 0) {
+          p1 = { x: ax, y: a.y + ah }; dir1 = 1;
+          p2 = { x: bx, y: b.y }; dir2 = -1;
+        } else {
+          p1 = { x: ax, y: a.y }; dir1 = -1;
+          p2 = { x: bx, y: b.y + bh }; dir2 = 1;
+        }
+        const curve = Math.max(45, Math.abs(p2.y - p1.y) * 0.45);
+        return {
+          d: `M ${p1.x} ${p1.y} C ${p1.x} ${p1.y + curve * dir1}, ${p2.x} ${p2.y + curve * dir2}, ${p2.x} ${p2.y}`,
+          mx: (p1.x + p2.x) / 2,
+          my: (p1.y + p2.y) / 2
+        };
+      }
+    }
+
+    function markerEndFor(card) {
+      if (card === 'one-to-one') return 'url(#cf-one-end)';
+      if (card === 'one-to-zero-one') return 'url(#cf-zero-one-end)';
+      if (card === 'one-to-one-many') return 'url(#cf-one-many-end)';
+      return 'url(#cf-zero-many-end)';
+    }
+
+    function renderDiagram() {
+      const edgesLayer = document.getElementById('edgesLayer');
+      const nodesLayer = document.getElementById('nodesLayer');
+      const visibleMap = {};
+      TABLES.forEach(t => { if (isTableVisible(t)) visibleMap[t.id] = t; });
+
+      const connectedToSelected = new Set([selectedTableId]);
+      EDGES.forEach(e => {
+        if (e.from === selectedTableId) connectedToSelected.add(e.to);
+        if (e.to === selectedTableId) connectedToSelected.add(e.from);
+      });
+
+      // Render Edges
+      let edgeSvg = '';
+      let visibleEdgesCount = 0;
+      EDGES.forEach((e, idx) => {
+        const a = visibleMap[e.from];
+        const b = visibleMap[e.to];
+        if (!a || !b) return;
+        visibleEdgesCount++;
+        const { d, mx, my } = getAnchorPair(a, b);
+        const isRel = !selectedTableId || e.from === selectedTableId || e.to === selectedTableId;
+        const strokeColor = isRel ? (e.from === 'event_guests' || e.to === 'event_guests' ? '#C7F36B' : '#8B5CF6') : 'var(--muted-foreground)';
+        const opacity = selectedTableId ? (isRel ? '0.95' : '0.16') : '0.58';
+        const sw = isRel && selectedTableId ? '2.4' : '1.5';
+        const dash = e.dashed ? 'stroke-dasharray="6 4"' : '';
+
+        edgeSvg += `<g class="er-edge cursor-pointer" style="color:${strokeColor}; opacity:${opacity}" onclick="selectTable('${e.to}')">
+          <path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="${sw}" ${dash}
+            marker-start="url(#cf-one-start)" marker-end="${markerEndFor(e.card)}" />
+          ${(isRel && selectedTableId) ? `
+            <rect x="${mx - 58}" y="${my - 11}" width="116" height="20" rx="6" fill="var(--card, #1F2937)" stroke="${strokeColor}" stroke-width="1"/>
+            <text x="${mx}" y="${my + 3}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground, #F8FAFC)">${e.label}</text>
+          ` : ''}
+        </g>`;
+      });
+      edgesLayer.innerHTML = edgeSvg;
+
+      // Render Nodes
+      let nodeSvg = '';
+      let visibleTablesCount = 0;
+      TABLES.forEach(t => {
+        if (!visibleMap[t.id]) return;
+        visibleTablesCount++;
+        const h = tableHeight(t);
+        const dom = DOMAINS[t.domain];
+        const isSel = selectedTableId === t.id;
+        const isConn = !selectedTableId || connectedToSelected.has(t.id);
+        const opacity = isConn ? '1' : '0.28';
+        const borderCol = isSel ? '#C7F36B' : (t.isHero ? '#8B5CF6' : dom.color);
+        const borderW = isSel ? 2.6 : (t.isHero ? 2 : 1.2);
+
+        let rows = '';
+        t.cols.forEach((c, i) => {
+          const ry = HEADER_H + i * ROW_H;
+          const badge = c.pk && c.fk ? 'PF' : (c.pk ? 'PK' : (c.fk ? 'FK' : (c.uq ? 'UQ' : '')));
+          const badgeColor = c.pk ? '#F59E0B' : (c.fk ? '#8B5CF6' : '#10B981');
+          rows += `
+            <g transform="translate(0, ${ry})">
+              ${i % 2 === 1 ? `<rect x="1" y="0" width="${t.w - 2}" height="${ROW_H}" fill="var(--foreground, #F8FAFC)" fill-opacity="0.04"/>` : ''}
+              ${badge ? `<rect x="8" y="4" width="22" height="14" rx="4" fill="${badgeColor}" fill-opacity="0.22"/>
+                         <text x="19" y="14" text-anchor="middle" font-size="9.5" font-weight="700" fill="${badgeColor}">${badge}</text>` : ''}
+              <text x="36" y="15" font-size="12" font-weight="${c.pk ? '700' : '500'}" fill="var(--foreground, #F8FAFC)" class="mono">${c.name}${c.nn ? '' : '?'}</text>
+              <text x="${t.w - 10}" y="15" text-anchor="end" font-size="11" fill="var(--muted-foreground, #94A3B8)" class="mono">${c.type}</text>
+            </g>`;
+        });
+
+        nodeSvg += `
+          <g class="er-node" data-id="${t.id}" transform="translate(${t.x}, ${t.y})" style="opacity:${opacity}" filter="url(#cardShadow)">
+            <rect x="0" y="0" width="${t.w}" height="${h}" rx="14" fill="var(--card, #1F2937)" stroke="${borderCol}" stroke-width="${borderW}"/>
+            <path d="M0 14 Q0 0 14 0 L${t.w - 14} 0 Q${t.w} 0 ${t.w} 14 L${t.w} ${HEADER_H} L0 ${HEADER_H} Z" fill="${dom.color}" fill-opacity="0.18"/>
+            <line x1="0" y1="${HEADER_H}" x2="${t.w}" y2="${HEADER_H}" stroke="${borderCol}" stroke-opacity="0.35" stroke-width="1"/>
+            <circle cx="15" cy="18" r="5" fill="${dom.color}"/>
+            <text x="27" y="22" font-size="14" font-weight="700" fill="var(--foreground, #F8FAFC)" class="mono">${t.id}</text>
+            ${t.isHero ? `<rect x="${t.w - 82}" y="9" width="72" height="17" rx="6" fill="#C7F36B"/><text x="${t.w - 46}" y="21" text-anchor="middle" font-size="10" font-weight="800" fill="#111827">CENTRAL</text>` : ''}
+            <text x="12" y="39" font-size="11" fill="var(--muted-foreground, #94A3B8)">${t.subtitle.slice(0, 44)}${t.subtitle.length > 44 ? '…' : ''}</text>
+            ${rows}
+          </g>`;
+      });
+      nodesLayer.innerHTML = nodeSvg;
+
+      document.getElementById('statTables').textContent = visibleTablesCount;
+      document.getElementById('statEdges').textContent = visibleEdgesCount;
+      applyTransform();
+    }
+
+    function applyTransform() {
+      document.getElementById('worldGroup').setAttribute('transform', `translate(${transform.x}, ${transform.y}) scale(${transform.scale})`);
+      document.getElementById('zoomPct').textContent = `${Math.round(transform.scale * 100)}%`;
+    }
+
+    function zoomBy(delta) {
+      transform.scale = Math.min(1.6, Math.max(0.32, transform.scale + delta));
+      applyTransform();
+    }
+
+    function fitView() {
+      const vp = document.getElementById('canvasViewport').getBoundingClientRect();
+      const worldW = 2020, worldH = 1660;
+      const s = Math.min((vp.width - 40) / worldW, (vp.height - 40) / worldH, 0.95);
+      transform.scale = Math.max(0.35, s);
+      transform.x = (vp.width - worldW * transform.scale) / 2;
+      transform.y = Math.max(18, (vp.height - worldH * transform.scale) / 2);
+      applyTransform();
+    }
+
+    function selectTable(id) {
+      selectedTableId = id;
+      renderDiagram();
+      renderInspector(id);
+      if (window.innerWidth < 640) {
+        document.getElementById('inspector').classList.remove('max-sm:hidden');
+      }
+    }
+
+    function closeInspector() {
+      document.getElementById('inspector').classList.add('max-sm:hidden');
+    }
+
+    function renderInspector(id) {
+      const t = TABLES.find(x => x.id === id);
+      if (!t) return;
+      const dom = DOMAINS[t.domain];
+      document.getElementById('inspDomain').textContent = `${dom.badge} · ${t.isBaseDoc ? 'Entidad Base §10' : 'Tabla de Soporte Normalizada'}`;
+      document.getElementById('inspTitle').textContent = t.id;
+
+      const incoming = EDGES.filter(e => e.to === id);
+      const outgoing = EDGES.filter(e => e.from === id);
+
+      const ddl = `CREATE TABLE ${t.id} (\n` +
+        t.cols.map(c => `  ${c.name.padEnd(20)} ${c.type}${c.nn ? ' NOT NULL' : ''}${c.uq ? ' UNIQUE' : ''}`).join(',\n') +
+        `\n);`;
+
+      document.getElementById('inspBody').innerHTML = `
+        <p class="text-[var(--muted-foreground)] leading-relaxed">${t.subtitle}</p>
+
+        <div class="space-y-1.5">
+          <div class="font-bold uppercase tracking-wider text-[11px] text-[var(--muted-foreground)]">Reglas de Negocio y Restricciones</div>
+          ${t.rules.map(r => `<div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)]">${r}</div>`).join('')}
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="font-bold uppercase tracking-wider text-[11px] text-[var(--muted-foreground)]">Columnas (${t.cols.length})</div>
+          <div class="rounded-xl border border-[var(--border)] overflow-hidden divide-y divide-[var(--border)]">
+            ${t.cols.map(c => `
+              <div class="px-2.5 py-1.5 flex items-center justify-between gap-2 bg-[var(--background)]/60">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  ${c.pk ? '<span class="px-1 rounded bg-amber-500/20 text-amber-400 mono font-bold text-[10px]">PK</span>' : ''}
+                  ${c.fk ? '<span class="px-1 rounded bg-violet-500/20 text-violet-400 mono font-bold text-[10px]">FK</span>' : ''}
+                  ${c.uq ? '<span class="px-1 rounded bg-emerald-500/20 text-emerald-400 mono font-bold text-[10px]">UQ</span>' : ''}
+                  <span class="mono font-semibold truncate">${c.name}</span>
+                </div>
+                <span class="mono text-[var(--muted-foreground)] shrink-0">${c.type}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="font-bold uppercase tracking-wider text-[11px] text-[var(--muted-foreground)]">Relaciones (${incoming.length + outgoing.length})</div>
+          <div class="space-y-1">
+            ${outgoing.map(e => `<button onclick="selectTable('${e.to}')" class="w-full text-left px-2.5 py-1.5 rounded-xl border border-[var(--border)] hover:border-[#8B5CF6] flex items-center justify-between">
+              <span>→ <strong class="mono">${e.to}</strong></span><span class="text-[var(--muted-foreground)]">${e.label}</span>
+            </button>`).join('')}
+            ${incoming.map(e => `<button onclick="selectTable('${e.from}')" class="w-full text-left px-2.5 py-1.5 rounded-xl border border-[var(--border)] hover:border-[#8B5CF6] flex items-center justify-between">
+              <span>← <strong class="mono">${e.from}</strong></span><span class="text-[var(--muted-foreground)]">${e.label}</span>
+            </button>`).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="font-bold uppercase tracking-wider text-[11px] text-[var(--muted-foreground)]">Índices</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${t.indexes.map(ix => `<span class="mono px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">${ix}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold uppercase tracking-wider text-[11px] text-[var(--muted-foreground)]">DDL SQL</span>
+            <button onclick="copyDDL('${t.id}')" class="text-[#8B5CF6] font-semibold hover:underline">Copiar SQL</button>
+          </div>
+          <pre id="ddlPreview" class="mono p-3 rounded-xl bg-[#111827] text-[#F8FAFC] overflow-x-auto text-[11px] leading-relaxed border border-white/10">${ddl}</pre>
+        </div>
+      `;
+    }
+
+    function copyDDL(id) {
+      const txt = document.getElementById('ddlPreview').textContent;
+      navigator.clipboard?.writeText(txt);
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      ['modeFull', 'modeBase', 'modeHld'].forEach(btnId => {
+        const el = document.getElementById(btnId);
+        const active = (btnId === 'modeFull' && mode === 'full') || (btnId === 'modeBase' && mode === 'base') || (btnId === 'modeHld' && mode === 'hld');
+        el.className = active
+          ? 'px-2.5 py-1 rounded-lg font-semibold bg-[#7C3AED] text-white transition'
+          : 'px-2.5 py-1 rounded-lg font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition';
+      });
+      const isHld = mode === 'hld';
+      document.getElementById('erSvg').classList.toggle('hidden', isHld);
+      document.getElementById('hldView').classList.toggle('hidden', !isHld);
+      document.getElementById('canvasHintPill').classList.toggle('hidden', isHld);
+      document.getElementById('canvasStatsPill').classList.toggle('sm:flex', !isHld);
+      document.getElementById('canvasStatsPill').classList.toggle('hidden', isHld);
+      if (!isHld) renderDiagram();
+    }
+
+    function renderDomainFilters() {
+      const el = document.getElementById('domainFilters');
+      const items = [{ id: 'all', label: 'Todos (20)', color: '#8B5CF6' }, ...Object.entries(DOMAINS).map(([k, v]) => ({ id: k, label: v.label, color: v.color }))];
+      el.innerHTML = items.map(it => {
+        const active = activeDomain === it.id;
+        return `<button onclick="activeDomain='${it.id}'; renderDomainFilters(); renderDiagram();" class="px-2.5 py-1 rounded-full border transition flex items-center gap-1.5 ${active ? 'border-[#8B5CF6] bg-[#8B5CF6]/15 font-semibold' : 'border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+          <span class="w-2 h-2 rounded-full" style="background:${it.color}"></span><span>${it.label}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderHldBlocks() {
+      document.getElementById('hldGrid').innerHTML = HLD_BLOCKS.map(b => `
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:${b.color}"></span>
+            <h3 class="text-sm font-bold">${b.title}</h3>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${b.desc}</p>
+          <div class="flex flex-wrap gap-1.5">
+            ${b.tables.map(tb => `<button onclick="setViewMode('full'); selectTable('${tb}')" class="mono text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#8B5CF6] transition">${tb}</button>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Pan & Drag Event Listeners
+    const svg = document.getElementById('erSvg');
+    svg.addEventListener('pointerdown', e => {
+      const nodeEl = e.target.closest('.er-node');
+      if (nodeEl) {
+        const id = nodeEl.getAttribute('data-id');
+        selectTable(id);
+        const t = TABLES.find(x => x.id === id);
+        draggingNode = { t, startX: e.clientX, startY: e.clientY, origX: t.x, origY: t.y };
+        svg.setPointerCapture(e.pointerId);
+      } else if (!e.target.closest('.er-edge')) {
+        panning = true;
+        panStart = { x: e.clientX - transform.x, y: e.clientY - transform.y };
+        svg.setPointerCapture(e.pointerId);
+      }
+    });
+
+    svg.addEventListener('pointermove', e => {
+      if (draggingNode) {
+        const dx = (e.clientX - draggingNode.startX) / transform.scale;
+        const dy = (e.clientY - draggingNode.startY) / transform.scale;
+        draggingNode.t.x = Math.round(draggingNode.origX + dx);
+        draggingNode.t.y = Math.round(draggingNode.origY + dy);
+        renderDiagram();
+      } else if (panning) {
+        transform.x = e.clientX - panStart.x;
+        transform.y = e.clientY - panStart.y;
+        applyTransform();
+      }
+    });
+
+    svg.addEventListener('pointerup', () => { draggingNode = null; panning = false; });
+    svg.addEventListener('wheel', e => {
+      e.preventDefault();
+      zoomBy(e.deltaY < 0 ? 0.08 : -0.08);
+    }, { passive: false });
+
+    document.getElementById('searchTable').addEventListener('input', e => {
+      searchTerm = e.target.value.trim();
+      renderDiagram();
+    });
+
+    function toggleLegend() {
+      document.getElementById('legendModal').classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // CLIENT-SIDE EXPORTS (SQL, DBML, VECTOR SVG)
+    // =========================================================================
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function downloadSQL() {
+      const enums = `CREATE TYPE auth_provider_enum AS ENUM ('google', 'apple', 'phone');
+CREATE TYPE event_status_enum AS ENUM ('borrador', 'publicado', 'en_vivo', 'cerrado');
+CREATE TYPE guest_role_enum AS ENUM ('host', 'co_host', 'invitado');
+CREATE TYPE rsvp_status_enum AS ENUM ('pendiente', 'asistire', 'quizas', 'no_asistire');
+CREATE TYPE checkin_type_enum AS ENUM ('gps', 'toque', 'codigo', 'qr', 'aprobacion_host');
+CREATE TYPE checkin_mode_enum AS ENUM ('gps_o_manual', 'toque', 'codigo', 'qr', 'aprobacion_host');
+CREATE TYPE album_type_enum AS ENUM ('general', 'privado_host', 'moderado');
+CREATE TYPE photo_status_enum AS ENUM ('pendiente', 'aprobada', 'rechazada', 'oculta');
+CREATE TYPE challenge_type_enum AS ENUM ('quiz', 'votacion', 'mision_relampago', 'reto_foto', 'busqueda_objetos', 'bingo');
+CREATE TYPE challenge_status_enum AS ENUM ('borrador', 'activo', 'finalizado');
+CREATE TYPE entry_status_enum AS ENUM ('pendiente', 'aprobada', 'rechazada', 'anulada');
+CREATE TYPE achievement_level_enum AS ENUM ('bronce', 'plata', 'oro', 'perfil');
+CREATE TYPE reward_type_enum AS ENUM ('en_app', 'fisico', 'misterioso');
+CREATE TYPE poi_type_enum AS ENUM ('parqueo', 'entrada', 'zona_fotos', 'otro');
+CREATE TYPE music_provider_enum AS ENUM ('spotify', 'youtube_music');`;
+
+      const tablesSql = TABLES.map(t => {
+        const pks = t.cols.filter(c => c.pk).map(c => c.name);
+        const colLines = t.cols.map(c => {
+          const ref = c.fk ? ` REFERENCES ${c.fk.split('.')[0]}(${c.fk.split('.')[1]})` : '';
+          return `  ${c.name} ${c.type.replace('GEOGRAPHY(Point)', 'GEOGRAPHY(Point, 4326)')}${c.nn ? ' NOT NULL' : ''}${c.uq ? ' UNIQUE' : ''}${pks.length === 1 && c.pk ? ' PRIMARY KEY' : ''}${ref}`;
+        });
+        if (pks.length > 1) colLines.push(`  PRIMARY KEY (${pks.join(', ')})`);
+        return `-- ${t.subtitle}\nCREATE TABLE ${t.id} (\n${colLines.join(',\n')}\n);`;
+      }).join('\n\n');
+
+      const triggers = `-- Triggers RNF-02 (Check-in obligatorio) y §11.2 (Auto-borrado GPS)
+CREATE INDEX idx_events_ubicacion ON events USING GIST (ubicacion);
+CREATE INDEX idx_location_shares_pos ON location_shares USING GIST (posicion);
+CREATE INDEX idx_event_guests_ranking ON event_guests (event_id, descalificado, puntos DESC, ultimo_punto_en ASC);
+ALTER TABLE photos ADD CONSTRAINT uq_photo_event_hash UNIQUE (event_id, hash);`;
+
+      const sql = `-- InviteMe PostgreSQL 16 + PostGIS DDL (20 Tablas)\nCREATE EXTENSION IF NOT EXISTS "pgcrypto";\nCREATE EXTENSION IF NOT EXISTS "postgis";\n\n${enums}\n\n${tablesSql}\n\n${triggers}\n`;
+      triggerDownload('inviteme_schema.sql', sql, 'application/sql');
+    }
+
+    function downloadDBML() {
+      const refs = [];
+      TABLES.forEach(t => {
+        t.cols.forEach(c => {
+          if (c.fk) refs.push(`Ref: ${t.id}.${c.name} > ${c.fk}`);
+        });
+      });
+      const dbml = `Project InviteMe {\n  database_type: 'PostgreSQL'\n  Note: '20 tablas normalizadas (12 base §10 + 8 soporte)'\n}\n\n` +
+        TABLES.map(t => {
+          const cols = t.cols.map(c => {
+            const attrs = [c.pk ? 'pk' : '', c.uq ? 'unique' : '', c.nn ? 'not null' : ''].filter(Boolean).join(', ');
+            return `  ${c.name} ${c.type.replace(/[(), ]+/g, '_').replace(/_$/, '')} ${attrs ? `[${attrs}]` : ''}`;
+          }).join('\n');
+          return `Table ${t.id} {\n${cols}\n}`;
+        }).join('\n\n') + '\n\n' + refs.join('\n');
+      triggerDownload('inviteme_er.dbml', dbml, 'text/plain');
+    }
+
+    function downloadSVG() {
+      const clone = document.getElementById('erSvg').cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('viewBox', '0 0 2060 1720');
+      clone.setAttribute('width', '2060');
+      clone.setAttribute('height', '1720');
+      const wg = clone.querySelector('#worldGroup');
+      wg.setAttribute('transform', 'translate(20, 20) scale(1)');
+      const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+      style.textContent = `
+        :root { --background:#111827; --card:#1F2937; --foreground:#F8FAFC; --muted-foreground:#94A3B8; }
+        text { font-family: Inter, system-ui, sans-serif; }
+        .mono { font-family: ui-monospace, Menlo, monospace; }
+      `;
+      clone.insertBefore(style, clone.firstChild);
+      const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bg.setAttribute('width', '2060'); bg.setAttribute('height', '1720'); bg.setAttribute('fill', '#111827');
+      clone.insertBefore(bg, wg);
+      triggerDownload('inviteme_er_diagram.svg', new XMLSerializer().serializeToString(clone), 'image/svg+xml');
+    }
+
+    // INIT (apply standalone theme tokens on body only if host iframe didn't inject --background)
+    if (!getComputedStyle(document.documentElement).getPropertyValue('--background').trim()) {
+      const s = document.body.style;
+      s.setProperty('--background', '#111827');
+      s.setProperty('--card', '#1F2937');
+      s.setProperty('--foreground', '#F8FAFC');
+      s.setProperty('--muted-foreground', '#94A3B8');
+      s.setProperty('--border', 'rgba(255,255,255,0.12)');
+      s.setProperty('--card-border', 'rgba(255,255,255,0.12)');
+    }
+    renderDomainFilters();
+    renderHldBlocks();
+    setViewMode('full');
+    selectTable('event_guests');
+    setTimeout(fitView, 40);
+    window.addEventListener('resize', fitView);
+  </script>
+</body>
+</html>

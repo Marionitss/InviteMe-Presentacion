@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+        <defs>
+          <linearGradient id="imBrand_map" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#2563EB"/>
+          </linearGradient>
+        </defs>
+        <rect width="390" height="844" rx="36" fill="#111827"/>
+        <text x="28" y="34" font-size="13" font-weight="700" fill="#F8FAFC">9:41</text>
+        <rect x="145" y="18" width="100" height="24" rx="12" fill="#000000"/>
+        <text x="362" y="34" text-anchor="end" font-size="12" font-weight="600" fill="#F8FAFC">100%</text>
+        
+          <text x="24" y="96" font-size="22" font-weight="800" fill="#F8FAFC">Mapa del Evento</text>
+          <rect x="24" y="118" width="342" height="260" rx="20" fill="#0F172A" stroke="#334155"/>
+          <circle cx="195" cy="248" r="76" fill="#8B5CF6" fill-opacity="0.18" stroke="#C7F36B" stroke-dasharray="6 4"/>
+          <circle cx="195" cy="248" r="12" fill="#7C3AED" stroke="#FFFFFF" stroke-width="3"/>
+          <circle cx="130" cy="210" r="12" fill="#C7F36B"/>
+          <rect x="24" y="398" width="342" height="90" rx="20" fill="#1F2937"/>
+          <text x="42" y="434" font-size="15" font-weight="700" fill="#F8FAFC">Compartir mi ubicación</text>
+          <text x="42" y="460" font-size="12" fill="#94A3B8">Opcional · Se apaga al hacer check-in</text>
+        <rect x="0" y="760" width="390" height="84" fill="#1F2937"/>
+        <text x="195" y="800" text-anchor="middle" font-size="12" fill="#94A3B8">InviteMe · Mapa & Ubicación (#8)</text>
+      </svg>

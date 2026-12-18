@@ -1,0 +1,331 @@
+// InviteMe — Diagrama Entidad-Relación (DBML para dbdiagram.io)
+// Basado en HLD_InviteMe.docx y Documento Base del Proyecto (20 tablas)
+
+Project InviteMe {
+  database_type: 'PostgreSQL'
+  Note: 'Plataforma interactiva de eventos en Flutter + NestJS + PostgreSQL/PostGIS + Redis + Socket.IO'
+}
+
+Enum auth_provider_enum {
+  google
+  apple
+  phone
+}
+
+Enum event_status_enum {
+  borrador
+  publicado
+  en_vivo
+  cerrado
+}
+
+Enum guest_role_enum {
+  host
+  co_host
+  invitado
+}
+
+Enum rsvp_status_enum {
+  pendiente
+  asistire
+  quizas
+  no_asistire
+}
+
+Enum checkin_type_enum {
+  gps
+  toque
+  codigo
+  qr
+  aprobacion_host
+}
+
+Enum album_type_enum {
+  general
+  privado_host
+  moderado
+}
+
+Enum photo_status_enum {
+  pendiente
+  aprobada
+  rechazada
+  oculta
+}
+
+Enum challenge_type_enum {
+  quiz
+  votacion
+  mision_relampago
+  reto_foto
+  busqueda_objetos
+  bingo
+}
+
+Enum achievement_level_enum {
+  bronce
+  plata
+  oro
+  perfil
+}
+
+Enum reward_type_enum {
+  en_app
+  fisico
+  misterioso
+}
+
+Table users {
+  id uuid [pk]
+  firebase_uid varchar(128) [unique, not null]
+  auth_provider auth_provider_enum [not null]
+  nombre varchar(100) [not null]
+  usuario varchar(40) [unique, not null]
+  foto_url text
+  telefono varchar(25) [unique]
+  email varchar(150) [unique]
+  fecha_nacimiento date
+  fcm_token text
+  activo boolean [default: true]
+  creado_en timestamptz [not null]
+  actualizado_en timestamptz [not null]
+}
+
+Table events {
+  id uuid [pk]
+  host_id uuid [not null, ref: > users.id]
+  titulo varchar(120) [not null]
+  tipo varchar(50) [not null]
+  descripcion text
+  codigo_vestimenta varchar(80)
+  notas text
+  inicio timestamptz [not null]
+  fin timestamptz [not null]
+  direccion varchar(255) [not null]
+  referencia_lugar varchar(150)
+  ubicacion geography_point [not null]
+  radio_geocerca_m integer [default: 100]
+  codigo_invitacion varchar(16) [unique, not null]
+  codigo_checkin char(4) [not null]
+  retencion_album_dias smallint
+  estado event_status_enum [default: 'borrador']
+  cerrado_en timestamptz
+  creado_en timestamptz [not null]
+}
+
+Table event_settings {
+  event_id uuid [pk, ref: - events.id]
+  chat_on boolean [default: true]
+  chat_silenciado boolean [default: false]
+  album_tipo album_type_enum [default: 'moderado']
+  juegos_on boolean [default: true]
+  ubicacion_on boolean [default: true]
+  premios_on boolean [default: true]
+  playlist_on boolean [default: false]
+  lista_visible boolean [default: true]
+  checkin_modo varchar(30) [default: 'gps_o_manual']
+  permitir_acompanantes boolean [default: true]
+  max_acompanantes smallint [default: 2]
+  invitados_pueden_invitar boolean [default: false]
+  permitir_subida_galeria boolean [default: true]
+  max_fotos_por_invitado smallint [default: 50]
+  actualizado_en timestamptz
+}
+
+Table invitation_designs {
+  event_id uuid [pk, ref: - events.id]
+  plantilla varchar(50) [not null]
+  fondo_tipo varchar(20) [default: 'degradado']
+  fondo_url text
+  colores jsonb [not null]
+  fuente varchar(60) [default: 'Plus Jakarta Sans']
+  stickers_json jsonb
+  musica_url text
+  musica_titulo varchar(120)
+  actualizado_en timestamptz
+}
+
+Table event_pois {
+  id uuid [pk]
+  event_id uuid [not null, ref: > events.id]
+  tipo varchar(30) [not null]
+  etiqueta varchar(80) [not null]
+  descripcion varchar(180)
+  ubicacion geography_point [not null]
+}
+
+Table event_guests {
+  event_id uuid [pk, ref: > events.id]
+  user_id uuid [pk, ref: > users.id]
+  rol guest_role_enum [default: 'invitado']
+  respuesta rsvp_status_enum [default: 'pendiente']
+  acompanantes smallint [default: 0]
+  estado_camino varchar(80)
+  checkin_en timestamptz
+  checkin_tipo checkin_type_enum
+  checkin_aprobado_por uuid [ref: > users.id]
+  puntos integer [default: 0]
+  ultimo_punto_en timestamptz
+  descalificado boolean [default: false]
+  motivo_descalificacion varchar(200)
+  invitado_por uuid [ref: > users.id]
+  respondido_en timestamptz
+  creado_en timestamptz [not null]
+}
+
+Table location_shares {
+  event_id uuid [pk]
+  user_id uuid [pk]
+  posicion geography_point [not null]
+  eta_minutos smallint
+  actualizado_en timestamptz [not null]
+  expira_en timestamptz [not null]
+}
+Ref: location_shares.(event_id, user_id) - event_guests.(event_id, user_id)
+
+Table photos {
+  id uuid [pk]
+  event_id uuid [not null, ref: > events.id]
+  autor_id uuid [not null, ref: > users.id]
+  url text [not null]
+  album album_type_enum [not null]
+  estado photo_status_enum [default: 'pendiente']
+  hash char(64) [not null]
+  marco_aplicado varchar(50)
+  tomada_en timestamptz [not null]
+  moderado_por uuid [ref: > users.id]
+  moderado_en timestamptz
+}
+
+Table messages {
+  id uuid [pk]
+  event_id uuid [not null, ref: > events.id]
+  autor_id uuid [not null, ref: > users.id]
+  texto text
+  imagen_url text
+  encuesta_json jsonb
+  fijado boolean [default: false]
+  oculto boolean [default: false]
+  enviado_en timestamptz [not null]
+}
+
+Table content_reports {
+  id uuid [pk]
+  event_id uuid [not null, ref: > events.id]
+  reportado_por uuid [not null, ref: > users.id]
+  photo_id uuid [ref: > photos.id]
+  message_id uuid [ref: > messages.id]
+  motivo varchar(200) [not null]
+  ocultado boolean [default: false]
+  resuelto_por uuid [ref: > users.id]
+  creado_en timestamptz [not null]
+}
+
+Table songs {
+  id uuid [pk]
+  event_id uuid [not null, ref: > events.id]
+  propuesto_por uuid [not null, ref: > users.id]
+  titulo varchar(140) [not null]
+  artista varchar(120) [not null]
+  proveedor varchar(20) [default: 'spotify']
+  proveedor_id varchar(100) [not null]
+  caratula_url text
+  votos_count integer [default: 1]
+  creado_en timestamptz [not null]
+}
+
+Table song_votes {
+  song_id uuid [pk, ref: > songs.id]
+  user_id uuid [pk, ref: > users.id]
+  votado_en timestamptz [not null]
+}
+
+Table challenges {
+  id uuid [pk]
+  event_id uuid [not null, ref: > events.id]
+  tipo challenge_type_enum [not null]
+  titulo varchar(140) [not null]
+  descripcion text
+  puntos integer [default: 100]
+  bonus_rapidez_max integer [default: 0]
+  inicio timestamptz
+  fin timestamptz
+  limite_ganadores integer
+  estado varchar(20) [default: 'borrador']
+  creado_en timestamptz [not null]
+}
+
+Table challenge_items {
+  id uuid [pk]
+  challenge_id uuid [not null, ref: > challenges.id]
+  orden smallint [not null]
+  enunciado text [not null]
+  opciones_json jsonb
+  respuesta_correcta varchar(120)
+  qr_secreto_hash char(64)
+  tiempo_limite_seg smallint [default: 15]
+}
+
+Table challenge_entries {
+  id uuid [pk]
+  challenge_id uuid [not null, ref: > challenges.id]
+  item_id uuid [ref: > challenge_items.id]
+  user_id uuid [not null, ref: > users.id]
+  foto_id uuid [ref: > photos.id]
+  respuesta text
+  tiempo_ms integer
+  estado varchar(20) [default: 'pendiente']
+  puntos_otorgados integer [default: 0]
+  validado_por uuid [ref: > users.id]
+  motivo_anulacion varchar(200)
+  enviado_en timestamptz [not null]
+}
+
+Table achievements {
+  id uuid [pk]
+  codigo varchar(40) [unique, not null]
+  nombre varchar(80) [not null]
+  descripcion varchar(200) [not null]
+  nivel achievement_level_enum [not null]
+  es_permanente_perfil boolean [default: false]
+  icono varchar(60) [not null]
+}
+
+Table user_achievements {
+  id uuid [pk]
+  user_id uuid [not null, ref: > users.id]
+  achievement_id uuid [not null, ref: > achievements.id]
+  event_id uuid [ref: > events.id]
+  desbloqueado_en timestamptz [not null]
+}
+
+Table rewards {
+  id uuid [pk]
+  event_id uuid [not null, ref: > events.id]
+  tipo reward_type_enum [not null]
+  titulo varchar(120) [not null]
+  descripcion text [not null]
+  oculto boolean [default: false]
+  ganador_id uuid [ref: > users.id]
+  revelado_en timestamptz
+  creado_en timestamptz [not null]
+}
+
+Table event_feedback {
+  event_id uuid [pk]
+  user_id uuid [pk]
+  calificacion smallint [not null]
+  creado_en timestamptz [not null]
+}
+Ref: event_feedback.(event_id, user_id) - event_guests.(event_id, user_id)
+
+Table notifications {
+  id uuid [pk]
+  user_id uuid [not null, ref: > users.id]
+  event_id uuid [ref: > events.id]
+  tipo varchar(40) [not null]
+  titulo varchar(120) [not null]
+  cuerpo text [not null]
+  leida boolean [default: false]
+  enviado_en timestamptz [not null]
+}

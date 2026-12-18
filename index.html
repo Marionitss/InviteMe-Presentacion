@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InviteMe — Arquitectura de Datos y Prototipo UI (INTEC)</title>
+  <link rel="icon" href="data:," />
+  <script src="assets/tw.js"></script>
+  <style>
+    body {
+      background: #0F141E;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      letter-spacing: -0.02em;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#8B5CF6] selection:text-white">
+  <div class="max-w-5xl mx-auto px-5 py-10 space-y-10">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-[#111827] border border-white/10 flex items-center justify-center shadow-lg">
+          <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
+            <defs>
+              <linearGradient id="imLandingG" x1="2" y1="6" x2="26" y2="22" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#2563EB"/>
+              </linearGradient>
+            </defs>
+            <path d="M5 7C5 5.9 5.9 5 7 5H21C22.1 5 23 5.9 23 7V11.2C21.6 11.6 20.6 12.7 20.6 14C20.6 15.3 21.6 16.4 23 16.8V21C23 22.1 22.1 23 21 23H7C5.9 23 5 22.1 5 21V16.8C6.4 16.4 7.4 15.3 7.4 14C7.4 12.7 6.4 11.6 5 11.2V7Z" fill="url(#imLandingG)"/>
+            <path d="M14 8.5L15.1 11.4L18 12.5L15.1 13.6L14 16.5L12.9 13.6L10 12.5L12.9 11.4L14 8.5Z" fill="#C7F36B"/>
+            <rect x="12.7" y="17.8" width="2.6" height="2.6" rx="0.8" fill="#F8FAFC"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-2xl font-extrabold font-display">Invite<span class="text-[#C7F36B]">Me</span></h1>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#8B5CF6]/20 text-[#A78BFA] border border-[#8B5CF6]/30">INTEC · Diseño de Software</span>
+          </div>
+          <p class="text-sm text-[#94A3B8]">Tu evento empieza antes de llegar · Arquitectura de Datos & Prototipo UI</p>
+        </div>
+      </div>
+      <div class="text-xs text-[#94A3B8] text-right">
+        <div class="font-semibold text-[#F8FAFC]">Equipo de Desarrollo</div>
+        <div>Mario Benítez · Sebastián Hernández · Josue Aracena · Emily Brito · Diego Marchena</div>
+      </div>
+    </header>
+
+    <!-- Main Deliverable Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <a href="er-diagram.html" class="group rounded-3xl border border-white/10 bg-[#182030] p-6 space-y-4 hover:border-[#8B5CF6] transition block shadow-xl">
+        <div class="flex items-center justify-between">
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#2563EB]/20 text-[#60A5FA]">1 · Base de Datos</span>
+          <span class="text-xs font-semibold text-[#C7F36B] group-hover:translate-x-1 transition">Abrir Diagrama →</span>
+        </div>
+        <h2 class="text-xl font-extrabold font-display">Diagrama Entidad-Relación (ER)</h2>
+        <p class="text-sm text-[#94A3B8] leading-relaxed">
+          Modelo normalizado completo en PostgreSQL 16 + PostGIS con 20 tablas (12 base + 8 de soporte), notación Crow's Foot, bloque HLD de 5 módulos, reglas RNF-02 y exportación SQL / DBML / SVG.
+        </p>
+        <div class="flex flex-wrap gap-2 pt-2 text-xs text-[#94A3B8]">
+          <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">20 tablas</span>
+          <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">27 relaciones FK</span>
+          <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">PostGIS GIST</span>
+          <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">Redis Ranking</span>
+        </div>
+      </a>
+
+      <a href="prototipo.html" class="group rounded-3xl border border-white/10 bg-[#182030] p-6 space-y-4 hover:border-[#C7F36B] transition block shadow-xl">
+        <div class="flex items-center justify-between">
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#C7F36B]/20 text-[#C7F36B]">2 · Diseño UI / Prototipo</span>
+          <span class="text-xs font-semibold text-[#C7F36B] group-hover:translate-x-1 transition">Abrir Prototipo →</span>
+        </div>
+        <h2 class="text-xl font-extrabold font-display">Prototipo Funcional & Lienzo Figma</h2>
+        <p class="text-sm text-[#94A3B8] leading-relaxed">
+          10 pantallas móviles completamente interactivas para Invitado y Host: Invitación viva, Asistente de creación, Panel en tiempo real (RF-02), Check-in GPS / código <span class="mono text-[#C7F36B]">2509</span> con confeti, Modo Fiesta, Quiz, Cámara/Moderación, Chat, Playlist y Recap.
+        </p>
+        <div class="flex flex-wrap gap-2 pt-2 text-xs text-[#94A3B8]">
+          <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">10 vistas interactivas</span>
+          <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">Modo Oscuro / Claro</span>
+          <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">Exportable SVG Figma</span>
+        </div>
+      </a>
+    </section>
+
+    <!-- Download Source Files -->
+    <section class="rounded-3xl border border-white/10 bg-[#182030] p-6 space-y-4">
+      <h3 class="text-base font-bold font-display">Recursos Fuente e Importación Directa</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <a href="files/inviteme_schema.sql" download class="p-4 rounded-2xl border border-white/10 bg-[#111827] hover:border-[#8B5CF6] transition flex items-center justify-between">
+          <div>
+            <div class="font-bold text-sm">inviteme_schema.sql</div>
+            <div class="text-[#94A3B8] mt-0.5">DDL PostgreSQL 16 + PostGIS + Triggers</div>
+          </div>
+          <span class="text-[#C7F36B] font-bold">⬇</span>
+        </a>
+        <a href="files/inviteme_er.dbml" download class="p-4 rounded-2xl border border-white/10 bg-[#111827] hover:border-[#8B5CF6] transition flex items-center justify-between">
+          <div>
+            <div class="font-bold text-sm">inviteme_er.dbml</div>
+            <div class="text-[#94A3B8] mt-0.5">Importar directo en dbdiagram.io</div>
+          </div>
+          <span class="text-[#C7F36B] font-bold">⬇</span>
+        </a>
+        <a href="files/inviteme_figma_tokens.json" download class="p-4 rounded-2xl border border-white/10 bg-[#111827] hover:border-[#8B5CF6] transition flex items-center justify-between">
+          <div>
+            <div class="font-bold text-sm">inviteme_figma_tokens.json</div>
+            <div class="text-[#94A3B8] mt-0.5">Variables de color, radio y tipografía</div>
+          </div>
+          <span class="text-[#C7F36B] font-bold">⬇</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>
